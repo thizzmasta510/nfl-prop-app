@@ -1,0 +1,70 @@
+{
+ "takenAt": "2026-12-11T07:51:46.021Z",
+ "kalshi": {
+  "KXNBAPTS": {
+   "markets": 0,
+   "pages": 1
+  },
+  "KXNBAREB": {
+   "markets": 0,
+   "pages": 1
+  },
+  "KXNBAAST": {
+   "markets": 0,
+   "pages": 1
+  },
+  "KXNBA3PT": {
+   "markets": 0,
+   "pages": 1
+  },
+  "KXNFLPASSYDS": {
+   "markets": 244,
+   "pages": 1
+  },
+  "KXNFLRSHYDS": {
+   "markets": 572,
+   "pages": 1
+  },
+  "KXNFLRECYDS": {
+   "markets": 1437,
+   "pages": 2
+  },
+  "KXNFLREC": {
+   "markets": 806,
+   "pages": 1
+  },
+  "KXNFLRSHATT": {
+   "markets": 114,
+   "pages": 1
+  }
+ },
+ "sgo": {
+  "usageBefore": {
+   "status": 200,
+   "tier": "amateur",
+   "perMonthEntities": {
+    "max": 2500,
+    "used": 428
+   }
+  },
+  "NBA": {
+   "events": 9,
+   "calls": 1,
+   "propOdds": 797
+  },
+  "NFL": {
+   "events": 0,
+   "calls": 1,
+   "propOdds": 0
+  },
+  "usageAfter": {
+   "status": 200,
+   "tier": "amateur",
+   "perMonthEntities": {
+    "max": 2500,
+    "used": 438
+   }
+  }
+ },
+ "errors": []
+}
