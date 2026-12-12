@@ -1,18 +1,12 @@
 {
-  "generatedAt": "2026-12-08T21:00:08.989432+00:00",
+  "generatedAt": "2026-12-12T08:33:23.014358+00:00",
   "season": 2026,
   "players": [
     {
-      "player": "R.Rivers",
-      "team": "LA",
+      "player": "A.Pierce",
+      "team": "IND",
       "week": 1,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "D.Lock",
-      "team": "SEA",
-      "week": 1,
-      "redZoneShare": 0.167
+      "redZoneShare": 0.125
     },
     {
       "player": "D.Smythe",
@@ -27,10 +21,10 @@
       "redZoneShare": 0.143
     },
     {
-      "player": "J.Walker",
-      "team": "CHI",
+      "player": "D.Lock",
+      "team": "SEA",
       "week": 1,
-      "redZoneShare": 0.077
+      "redZoneShare": 0.167
     },
     {
       "player": "J.Wayne",
@@ -39,16 +33,22 @@
       "redZoneShare": 0.111
     },
     {
-      "player": "A.Pierce",
-      "team": "IND",
+      "player": "J.Walker",
+      "team": "CHI",
       "week": 1,
-      "redZoneShare": 0.125
+      "redZoneShare": 0.077
     },
     {
-      "player": "D.Brown",
-      "team": "WAS",
+      "player": "R.Rivers",
+      "team": "LA",
+      "week": 1,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "X.Legette",
+      "team": "CAR",
       "week": 2,
-      "redZoneShare": 0.1
+      "redZoneShare": 0.05
     },
     {
       "player": "D.Achane",
@@ -63,22 +63,22 @@
       "redZoneShare": 0.167
     },
     {
-      "player": "B.Whiteheart",
-      "team": "CLE",
-      "week": 2,
-      "redZoneShare": 0.2
-    },
-    {
       "player": "S.Roush",
       "team": "CHI",
       "week": 2,
       "redZoneShare": 0.083
     },
     {
-      "player": "X.Legette",
-      "team": "CAR",
+      "player": "B.Whiteheart",
+      "team": "CLE",
       "week": 2,
-      "redZoneShare": 0.05
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "D.Brown",
+      "team": "WAS",
+      "week": 2,
+      "redZoneShare": 0.1
     },
     {
       "player": "L.Allen",
@@ -87,14 +87,68 @@
       "redZoneShare": 0.167
     },
     {
+      "player": "A.Ingold",
+      "team": "LAC",
+      "week": 3,
+      "redZoneShare": 0.071
+    },
+    {
       "player": "A.Hooper",
       "team": "ATL",
       "week": 3,
       "redZoneShare": 0.071
     },
     {
-      "player": "A.Ingold",
-      "team": "LAC",
+      "player": "R.Tonyan",
+      "team": "PIT",
+      "week": 3,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "L.Jackson",
+      "team": "BAL",
+      "week": 3,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "M.Hibner",
+      "team": "BAL",
+      "week": 3,
+      "redZoneShare": 0.056
+    },
+    {
+      "player": "C.Keenum",
+      "team": "CHI",
+      "week": 3,
+      "redZoneShare": 0.053
+    },
+    {
+      "player": "K.Turpin",
+      "team": "DAL",
+      "week": 3,
+      "redZoneShare": 0.118
+    },
+    {
+      "player": "J.Smith",
+      "team": "GB",
+      "week": 3,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "J.Ruckert",
+      "team": "NYJ",
+      "week": 3,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "D.Wicks",
+      "team": "PHI",
+      "week": 3,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "B.Smith",
+      "team": "KC",
       "week": 3,
       "redZoneShare": 0.071
     },
@@ -105,106 +159,10 @@
       "redZoneShare": 0.083
     },
     {
-      "player": "B.Smith",
-      "team": "KC",
-      "week": 3,
-      "redZoneShare": 0.071
-    },
-    {
-      "player": "L.Jackson",
-      "team": "BAL",
-      "week": 3,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "J.Ruckert",
-      "team": "NYJ",
-      "week": 3,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "J.Smith",
-      "team": "GB",
-      "week": 3,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "K.Turpin",
-      "team": "DAL",
-      "week": 3,
-      "redZoneShare": 0.118
-    },
-    {
-      "player": "D.Wicks",
-      "team": "PHI",
-      "week": 3,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "C.Keenum",
-      "team": "CHI",
-      "week": 3,
-      "redZoneShare": 0.053
-    },
-    {
-      "player": "R.Tonyan",
-      "team": "PIT",
-      "week": 3,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "M.Hibner",
-      "team": "BAL",
-      "week": 3,
-      "redZoneShare": 0.056
-    },
-    {
-      "player": "A.Dillon",
-      "team": "CAR",
-      "week": 4,
-      "redZoneShare": 0.125
-    },
-    {
       "player": "A.Rodgers",
       "team": "PIT",
       "week": 4,
       "redZoneShare": 0.077
-    },
-    {
-      "player": "M.Tinsley",
-      "team": "CIN",
-      "week": 4,
-      "redZoneShare": 0.3
-    },
-    {
-      "player": "T.Badie",
-      "team": "DEN",
-      "week": 4,
-      "redZoneShare": 0.5
-    },
-    {
-      "player": "D.Cooper",
-      "team": "PHI",
-      "week": 4,
-      "redZoneShare": 0.273
-    },
-    {
-      "player": "T.Bigsby",
-      "team": "PHI",
-      "week": 4,
-      "redZoneShare": 0.182
-    },
-    {
-      "player": "J.Palmer",
-      "team": "BUF",
-      "week": 4,
-      "redZoneShare": 0.077
-    },
-    {
-      "player": "J.Reed",
-      "team": "CAR",
-      "week": 4,
-      "redZoneShare": 0.125
     },
     {
       "player": "T.Homer",
@@ -213,16 +171,10 @@
       "redZoneShare": 0.154
     },
     {
-      "player": "C.Manhertz",
-      "team": "NYG",
+      "player": "D.Cooper",
+      "team": "PHI",
       "week": 4,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "T.Thornton",
-      "team": "KC",
-      "week": 4,
-      "redZoneShare": 0.25
+      "redZoneShare": 0.273
     },
     {
       "player": "T.Spears",
@@ -231,14 +183,116 @@
       "redZoneShare": 0.067
     },
     {
+      "player": "T.Bigsby",
+      "team": "PHI",
+      "week": 4,
+      "redZoneShare": 0.182
+    },
+    {
+      "player": "T.Badie",
+      "team": "DEN",
+      "week": 4,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "T.Thornton",
+      "team": "KC",
+      "week": 4,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "C.Manhertz",
+      "team": "NYG",
+      "week": 4,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "M.Tinsley",
+      "team": "CIN",
+      "week": 4,
+      "redZoneShare": 0.3
+    },
+    {
+      "player": "J.Reed",
+      "team": "CAR",
+      "week": 4,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Palmer",
+      "team": "BUF",
+      "week": 4,
+      "redZoneShare": 0.077
+    },
+    {
       "player": "B.Brown",
       "team": "NO",
       "week": 4,
       "redZoneShare": 0.091
     },
     {
+      "player": "A.Dillon",
+      "team": "CAR",
+      "week": 4,
+      "redZoneShare": 0.125
+    },
+    {
       "player": "S.Bell",
       "team": "BUF",
+      "week": 5,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Matthews",
+      "team": "ATL",
+      "week": 5,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "T.Henderson",
+      "team": "NE",
+      "week": 5,
+      "redZoneShare": 0.067
+    },
+    {
+      "player": "J.Mingo",
+      "team": "DAL",
+      "week": 5,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "D.Walker",
+      "team": "BAL",
+      "week": 5,
+      "redZoneShare": 0.077
+    },
+    {
+      "player": "T.McLaurin",
+      "team": "WAS",
+      "week": 5,
+      "redZoneShare": 0.333
+    },
+    {
+      "player": "J.Hurts",
+      "team": "PHI",
+      "week": 5,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "T.Hudson",
+      "team": "CIN",
+      "week": 5,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "D.Laube",
+      "team": "LV",
+      "week": 5,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "K.Murray",
+      "team": "MIN",
       "week": 5,
       "redZoneShare": 0.083
     },
@@ -249,88 +303,10 @@
       "redZoneShare": 0.167
     },
     {
-      "player": "K.Murray",
-      "team": "MIN",
-      "week": 5,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "T.McLaurin",
-      "team": "WAS",
-      "week": 5,
-      "redZoneShare": 0.333
-    },
-    {
-      "player": "N.Harris",
-      "team": "NYG",
-      "week": 5,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "T.Hudson",
-      "team": "CIN",
-      "week": 5,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "H.Rucci",
-      "team": "LAC",
-      "week": 5,
-      "redZoneShare": 0.5
-    },
-    {
-      "player": "S.Moore",
-      "team": "GB",
-      "week": 5,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "C.Stroud",
-      "team": "HOU",
-      "week": 5,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "J.Mingo",
-      "team": "DAL",
-      "week": 5,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "T.Henderson",
-      "team": "NE",
-      "week": 5,
-      "redZoneShare": 0.067
-    },
-    {
-      "player": "J.Matthews",
-      "team": "ATL",
-      "week": 5,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "J.Hurts",
-      "team": "PHI",
-      "week": 5,
-      "redZoneShare": 0.25
-    },
-    {
       "player": "D.Adams",
       "team": "LA",
       "week": 5,
       "redZoneShare": 0.188
-    },
-    {
-      "player": "D.Walker",
-      "team": "BAL",
-      "week": 5,
-      "redZoneShare": 0.077
-    },
-    {
-      "player": "D.Laube",
-      "team": "LV",
-      "week": 5,
-      "redZoneShare": 0.125
     },
     {
       "player": "T.Bagent",
@@ -339,44 +315,32 @@
       "redZoneShare": 0.091
     },
     {
-      "player": "A.Brown",
-      "team": "NE",
-      "week": 6,
-      "redZoneShare": 0.214
+      "player": "C.Stroud",
+      "team": "HOU",
+      "week": 5,
+      "redZoneShare": 0.1
     },
     {
-      "player": "B.Cooks",
-      "team": "SF",
-      "week": 6,
-      "redZoneShare": 0.062
+      "player": "H.Rucci",
+      "team": "LAC",
+      "week": 5,
+      "redZoneShare": 0.5
     },
     {
-      "player": "M.Alie-Cox",
-      "team": "IND",
-      "week": 6,
+      "player": "N.Harris",
+      "team": "NYG",
+      "week": 5,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "S.Moore",
+      "team": "GB",
+      "week": 5,
       "redZoneShare": 0.111
     },
     {
-      "player": "R.Harvey",
-      "team": "DEN",
-      "week": 6,
-      "redZoneShare": 0.4
-    },
-    {
-      "player": "Br.Robinson",
-      "team": "ATL",
-      "week": 6,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "K.Bourne",
-      "team": "ARI",
-      "week": 6,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "C.Donaldson",
-      "team": "NO",
+      "player": "T.Huntley",
+      "team": "BAL",
       "week": 6,
       "redZoneShare": 0.111
     },
@@ -387,46 +351,22 @@
       "redZoneShare": 0.118
     },
     {
-      "player": "T.Huntley",
-      "team": "BAL",
+      "player": "R.Harvey",
+      "team": "DEN",
       "week": 6,
-      "redZoneShare": 0.111
+      "redZoneShare": 0.4
     },
     {
-      "player": "C.Kmet",
-      "team": "CHI",
+      "player": "B.Cooks",
+      "team": "SF",
       "week": 6,
       "redZoneShare": 0.062
     },
     {
-      "player": "C.Kolar",
-      "team": "LAC",
+      "player": "Br.Robinson",
+      "team": "ATL",
       "week": 6,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "D.Douglas",
-      "team": "NE",
-      "week": 6,
-      "redZoneShare": 0.071
-    },
-    {
-      "player": "J.McLaughlin",
-      "team": "CLE",
-      "week": 6,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "J.McNichols",
-      "team": "WAS",
-      "week": 6,
-      "redZoneShare": 0.375
-    },
-    {
-      "player": "J.Jordan",
-      "team": "HOU",
-      "week": 6,
-      "redZoneShare": 0.133
+      "redZoneShare": 0.167
     },
     {
       "player": "W.Mallory",
@@ -435,10 +375,70 @@
       "redZoneShare": 0.111
     },
     {
+      "player": "C.Donaldson",
+      "team": "NO",
+      "week": 6,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "C.Kolar",
+      "team": "LAC",
+      "week": 6,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "C.Kmet",
+      "team": "CHI",
+      "week": 6,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "M.Alie-Cox",
+      "team": "IND",
+      "week": 6,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "D.Douglas",
+      "team": "NE",
+      "week": 6,
+      "redZoneShare": 0.071
+    },
+    {
+      "player": "K.Bourne",
+      "team": "ARI",
+      "week": 6,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "J.McNichols",
+      "team": "WAS",
+      "week": 6,
+      "redZoneShare": 0.375
+    },
+    {
+      "player": "J.McLaughlin",
+      "team": "CLE",
+      "week": 6,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "J.Jordan",
+      "team": "HOU",
+      "week": 6,
+      "redZoneShare": 0.133
+    },
+    {
       "player": "F.Moreau",
       "team": "HOU",
       "week": 6,
       "redZoneShare": 0.133
+    },
+    {
+      "player": "A.Brown",
+      "team": "NE",
+      "week": 6,
+      "redZoneShare": 0.214
     },
     {
       "player": "A.Armstrong",
@@ -447,38 +447,20 @@
       "redZoneShare": 0.071
     },
     {
-      "player": "C.White",
-      "team": "LV",
+      "player": "J.Brooks",
+      "team": "ARI",
       "week": 7,
-      "redZoneShare": 0.071
+      "redZoneShare": 0.105
     },
     {
-      "player": "D.Goedert",
-      "team": "PHI",
+      "player": "A.Tyus",
+      "team": "CAR",
       "week": 7,
-      "redZoneShare": 0.1
+      "redZoneShare": 0.2
     },
     {
-      "player": "D.Jones",
-      "team": "IND",
-      "week": 7,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "K.Herbert",
-      "team": "ATL",
-      "week": 7,
-      "redZoneShare": 0.182
-    },
-    {
-      "player": "D.Pierce",
-      "team": "PHI",
-      "week": 7,
-      "redZoneShare": 0.5
-    },
-    {
-      "player": "G.Holani",
-      "team": "SEA",
+      "player": "C.Stover",
+      "team": "HOU",
       "week": 7,
       "redZoneShare": 0.222
     },
@@ -489,64 +471,10 @@
       "redZoneShare": 0.2
     },
     {
-      "player": "J.Cuevas",
-      "team": "BAL",
+      "player": "Bi.Robinson",
+      "team": "ATL",
       "week": 7,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "B.Lance",
-      "team": "NO",
-      "week": 7,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "M.Benson",
-      "team": "LV",
-      "week": 7,
-      "redZoneShare": 0.071
-    },
-    {
-      "player": "J.Noel",
-      "team": "HOU",
-      "week": 7,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "C.Stover",
-      "team": "HOU",
-      "week": 7,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "E.All",
-      "team": "CIN",
-      "week": 7,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "S.Tucker",
-      "team": "TB",
-      "week": 7,
-      "redZoneShare": 0.059
-    },
-    {
-      "player": "K.Miller",
-      "team": "NO",
-      "week": 7,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "J.Brissett",
-      "team": "ARI",
-      "week": 7,
-      "redZoneShare": 0.211
-    },
-    {
-      "player": "J.Brooks",
-      "team": "ARI",
-      "week": 7,
-      "redZoneShare": 0.105
+      "redZoneShare": 0.364
     },
     {
       "player": "N.Muse",
@@ -555,13 +483,19 @@
       "redZoneShare": 0.091
     },
     {
-      "player": "O.Cooper",
-      "team": "NYJ",
+      "player": "J.Noel",
+      "team": "HOU",
       "week": 7,
-      "redZoneShare": 0.077
+      "redZoneShare": 0.111
     },
     {
-      "player": "J.Woods",
+      "player": "C.White",
+      "team": "LV",
+      "week": 7,
+      "redZoneShare": 0.071
+    },
+    {
+      "player": "O.Cooper",
       "team": "NYJ",
       "week": 7,
       "redZoneShare": 0.077
@@ -573,20 +507,20 @@
       "redZoneShare": 0.2
     },
     {
-      "player": "H.Luepke",
-      "team": "DAL",
+      "player": "K.Miller",
+      "team": "NO",
       "week": 7,
-      "redZoneShare": 0.053
+      "redZoneShare": 0.167
     },
     {
-      "player": "Bi.Robinson",
-      "team": "ATL",
+      "player": "D.Goedert",
+      "team": "PHI",
       "week": 7,
-      "redZoneShare": 0.364
+      "redZoneShare": 0.1
     },
     {
-      "player": "T.Tracy",
-      "team": "NYG",
+      "player": "A.Ogletree",
+      "team": "IND",
       "week": 7,
       "redZoneShare": 0.25
     },
@@ -597,88 +531,94 @@
       "redZoneShare": 0.1
     },
     {
+      "player": "M.Benson",
+      "team": "LV",
+      "week": 7,
+      "redZoneShare": 0.071
+    },
+    {
+      "player": "K.Herbert",
+      "team": "ATL",
+      "week": 7,
+      "redZoneShare": 0.182
+    },
+    {
+      "player": "D.Jones",
+      "team": "IND",
+      "week": 7,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "E.All",
+      "team": "CIN",
+      "week": 7,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "G.Holani",
+      "team": "SEA",
+      "week": 7,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "S.Tucker",
+      "team": "TB",
+      "week": 7,
+      "redZoneShare": 0.059
+    },
+    {
+      "player": "B.Lance",
+      "team": "NO",
+      "week": 7,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Cuevas",
+      "team": "BAL",
+      "week": 7,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "T.Tracy",
+      "team": "NYG",
+      "week": 7,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "J.Woods",
+      "team": "NYJ",
+      "week": 7,
+      "redZoneShare": 0.077
+    },
+    {
+      "player": "D.Pierce",
+      "team": "PHI",
+      "week": 7,
+      "redZoneShare": 0.5
+    },
+    {
       "player": "M.Willis",
       "team": "MIA",
       "week": 7,
       "redZoneShare": 0.091
     },
     {
-      "player": "A.Ogletree",
-      "team": "IND",
+      "player": "J.Brissett",
+      "team": "ARI",
       "week": 7,
-      "redZoneShare": 0.25
+      "redZoneShare": 0.211
     },
     {
-      "player": "A.Tyus",
-      "team": "CAR",
+      "player": "H.Luepke",
+      "team": "DAL",
       "week": 7,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "M.Taylor",
-      "team": "NYJ",
-      "week": 8,
-      "redZoneShare": 0.062
-    },
-    {
-      "player": "G.Helm",
-      "team": "TEN",
-      "week": 8,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "N.Adkins",
-      "team": "DEN",
-      "week": 8,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "E.Mitchell",
-      "team": "PHI",
-      "week": 8,
-      "redZoneShare": 0.4
-    },
-    {
-      "player": "M.Mayer",
-      "team": "LV",
-      "week": 8,
-      "redZoneShare": 0.059
-    },
-    {
-      "player": "T.Horton",
-      "team": "SEA",
-      "week": 8,
-      "redZoneShare": 0.167
+      "redZoneShare": 0.053
     },
     {
       "player": "I.Davis",
       "team": "NYJ",
       "week": 8,
       "redZoneShare": 0.125
-    },
-    {
-      "player": "J.Smith-Njigba",
-      "team": "SEA",
-      "week": 8,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "R.Johnson",
-      "team": "CHI",
-      "week": 8,
-      "redZoneShare": 0.267
-    },
-    {
-      "player": "J.Hawes",
-      "team": "BUF",
-      "week": 8,
-      "redZoneShare": 0.056
-    },
-    {
-      "player": "B.Bowers",
-      "team": "LV",
-      "week": 8,
-      "redZoneShare": 0.235
     },
     {
       "player": "G.Smith",
@@ -693,10 +633,154 @@
       "redZoneShare": 0.2
     },
     {
+      "player": "B.Bowers",
+      "team": "LV",
+      "week": 8,
+      "redZoneShare": 0.235
+    },
+    {
       "player": "W.Robinson",
       "team": "TEN",
       "week": 8,
       "redZoneShare": 0.182
+    },
+    {
+      "player": "M.Taylor",
+      "team": "NYJ",
+      "week": 8,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "G.Helm",
+      "team": "TEN",
+      "week": 8,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "T.Horton",
+      "team": "SEA",
+      "week": 8,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "J.Smith-Njigba",
+      "team": "SEA",
+      "week": 8,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "M.Mayer",
+      "team": "LV",
+      "week": 8,
+      "redZoneShare": 0.059
+    },
+    {
+      "player": "R.Johnson",
+      "team": "CHI",
+      "week": 8,
+      "redZoneShare": 0.267
+    },
+    {
+      "player": "N.Adkins",
+      "team": "DEN",
+      "week": 8,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Hawes",
+      "team": "BUF",
+      "week": 8,
+      "redZoneShare": 0.056
+    },
+    {
+      "player": "E.Mitchell",
+      "team": "PHI",
+      "week": 8,
+      "redZoneShare": 0.4
+    },
+    {
+      "player": "C.Sutton",
+      "team": "DEN",
+      "week": 9,
+      "redZoneShare": 0.214
+    },
+    {
+      "player": "C.Woerner",
+      "team": "ATL",
+      "week": 9,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "K.Mumpfield",
+      "team": "LA",
+      "week": 9,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "T.Conklin",
+      "team": "DET",
+      "week": 9,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "K.Raymond",
+      "team": "CHI",
+      "week": 9,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "D.Davis",
+      "team": "LAC",
+      "week": 9,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "K.Lambert-Smith",
+      "team": "LAC",
+      "week": 9,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "K.Juszczyk",
+      "team": "SF",
+      "week": 9,
+      "redZoneShare": 0.077
+    },
+    {
+      "player": "K.Gainwell",
+      "team": "TB",
+      "week": 9,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "K.Cousins",
+      "team": "LV",
+      "week": 9,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "Mi.Wilson",
+      "team": "ARI",
+      "week": 9,
+      "redZoneShare": 0.3
+    },
+    {
+      "player": "K.Boutte",
+      "team": "HOU",
+      "week": 9,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "T.Franklin",
+      "team": "DEN",
+      "week": 9,
+      "redZoneShare": 0.071
+    },
+    {
+      "player": "V.Jefferson",
+      "team": "WAS",
+      "week": 9,
+      "redZoneShare": 1.0
     },
     {
       "player": "T.Tucker",
@@ -705,16 +789,52 @@
       "redZoneShare": 0.25
     },
     {
-      "player": "A.Mitchell",
-      "team": "NYJ",
+      "player": "D.Robinson",
+      "team": "SF",
       "week": 9,
-      "redZoneShare": 0.4
+      "redZoneShare": 0.077
+    },
+    {
+      "player": "P.Strong",
+      "team": "GB",
+      "week": 9,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "P.Nacua",
+      "team": "LA",
+      "week": 9,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Ferguson",
+      "team": "DAL",
+      "week": 9,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "P.Mahomes",
+      "team": "KC",
+      "week": 9,
+      "redZoneShare": 0.077
     },
     {
       "player": "G.Minshew",
       "team": "ARI",
       "week": 9,
       "redZoneShare": 0.1
+    },
+    {
+      "player": "S.Williams",
+      "team": "GB",
+      "week": 9,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "J.Royals",
+      "team": "KC",
+      "week": 9,
+      "redZoneShare": 0.077
     },
     {
       "player": "J.Dobbins",
@@ -729,142 +849,16 @@
       "redZoneShare": 0.2
     },
     {
-      "player": "K.Lambert-Smith",
-      "team": "LAC",
-      "week": 9,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "K.Gainwell",
-      "team": "TB",
-      "week": 9,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "J.Ferguson",
-      "team": "DAL",
-      "week": 9,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "K.Juszczyk",
-      "team": "SF",
-      "week": 9,
-      "redZoneShare": 0.077
-    },
-    {
-      "player": "K.Boutte",
-      "team": "HOU",
-      "week": 9,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "S.Williams",
-      "team": "GB",
-      "week": 9,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "Mi.Wilson",
-      "team": "ARI",
-      "week": 9,
-      "redZoneShare": 0.3
-    },
-    {
-      "player": "K.Cousins",
-      "team": "LV",
-      "week": 9,
-      "redZoneShare": 0.5
-    },
-    {
-      "player": "D.Davis",
-      "team": "LAC",
-      "week": 9,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "C.Kiner",
-      "team": "NE",
-      "week": 9,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "C.Woerner",
-      "team": "ATL",
-      "week": 9,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "P.Strong",
-      "team": "GB",
-      "week": 9,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "T.Conklin",
-      "team": "DET",
-      "week": 9,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "C.Sutton",
-      "team": "DEN",
-      "week": 9,
-      "redZoneShare": 0.214
-    },
-    {
-      "player": "J.Royals",
-      "team": "KC",
-      "week": 9,
-      "redZoneShare": 0.077
-    },
-    {
-      "player": "P.Mahomes",
-      "team": "KC",
-      "week": 9,
-      "redZoneShare": 0.077
-    },
-    {
-      "player": "V.Jefferson",
-      "team": "WAS",
-      "week": 9,
-      "redZoneShare": 1.0
-    },
-    {
-      "player": "K.Raymond",
-      "team": "CHI",
-      "week": 9,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "K.Mumpfield",
-      "team": "LA",
-      "week": 9,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "P.Nacua",
-      "team": "LA",
-      "week": 9,
-      "redZoneShare": 0.083
-    },
-    {
       "player": "T.Goodson",
       "team": "DAL",
       "week": 9,
       "redZoneShare": 0.3
     },
     {
-      "player": "T.Franklin",
-      "team": "DEN",
+      "player": "A.Mitchell",
+      "team": "NYJ",
       "week": 9,
-      "redZoneShare": 0.071
-    },
-    {
-      "player": "D.Robinson",
-      "team": "SF",
-      "week": 9,
-      "redZoneShare": 0.077
+      "redZoneShare": 0.4
     },
     {
       "player": "T.Kraft",
@@ -873,46 +867,16 @@
       "redZoneShare": 0.5
     },
     {
-      "player": "L.Larison",
-      "team": "NE",
+      "player": "C.Heyward",
+      "team": "LV",
       "week": 10,
-      "redZoneShare": 0.25
+      "redZoneShare": 0.111
     },
     {
-      "player": "L.Treadwell",
-      "team": "IND",
-      "week": 10,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "L.Schoonmaker",
-      "team": "DAL",
-      "week": 10,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "M.Bredeson",
-      "team": "MIN",
-      "week": 10,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "K.McCord",
+      "player": "W.Kacmarek",
       "team": "MIA",
       "week": 10,
       "redZoneShare": 0.167
-    },
-    {
-      "player": "J.Wright",
-      "team": "MIA",
-      "week": 10,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "K.Concepcion",
-      "team": "CLE",
-      "week": 10,
-      "redZoneShare": 0.222
     },
     {
       "player": "C.Klubnik",
@@ -927,130 +891,22 @@
       "redZoneShare": 0.111
     },
     {
-      "player": "K.Sadiq",
-      "team": "NYJ",
+      "player": "M.Bredeson",
+      "team": "MIN",
       "week": 10,
-      "redZoneShare": 0.167
+      "redZoneShare": 0.091
     },
     {
-      "player": "N.Boerkircher",
-      "team": "JAX",
-      "week": 10,
-      "redZoneShare": 0.062
-    },
-    {
-      "player": "B.Sinnott",
-      "team": "WAS",
+      "player": "L.Treadwell",
+      "team": "IND",
       "week": 10,
       "redZoneShare": 0.2
-    },
-    {
-      "player": "D.Metcalf",
-      "team": "PIT",
-      "week": 10,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "D.Meyers",
-      "team": "CIN",
-      "week": 10,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "J.Lane",
-      "team": "BAL",
-      "week": 10,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "T.Higgins",
-      "team": "CIN",
-      "week": 10,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "D.Allen",
-      "team": "LA",
-      "week": 10,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "D.Boston",
-      "team": "CLE",
-      "week": 10,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "C.Parkinson",
-      "team": "LA",
-      "week": 10,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "T.Higbee",
-      "team": "LA",
-      "week": 10,
-      "redZoneShare": 0.167
     },
     {
       "player": "C.Blair",
       "team": "ATL",
       "week": 10,
       "redZoneShare": 0.214
-    },
-    {
-      "player": "C.Heyward",
-      "team": "LV",
-      "week": 10,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "O.Zaccheaus",
-      "team": "ATL",
-      "week": 10,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "E.Demercado",
-      "team": "HOU",
-      "week": 10,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "I.Williams",
-      "team": "NYJ",
-      "week": 10,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "H.Fannin",
-      "team": "CLE",
-      "week": 10,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "W.Kacmarek",
-      "team": "MIA",
-      "week": 10,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "B.Collins",
-      "team": "ATL",
-      "week": 10,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "T.Wease",
-      "team": "LAC",
-      "week": 10,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "B.Skowronek",
-      "team": "PIT",
-      "week": 10,
-      "redZoneShare": 0.2
     },
     {
       "player": "M.Washington",
@@ -1065,16 +921,94 @@
       "redZoneShare": 0.071
     },
     {
+      "player": "T.Wease",
+      "team": "LAC",
+      "week": 10,
+      "redZoneShare": 0.2
+    },
+    {
       "player": "J.Fields",
       "team": "KC",
       "week": 10,
       "redZoneShare": 0.143
     },
     {
-      "player": "D.Watson",
+      "player": "L.Schoonmaker",
+      "team": "DAL",
+      "week": 10,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "C.Parkinson",
+      "team": "LA",
+      "week": 10,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "K.Sadiq",
+      "team": "NYJ",
+      "week": 10,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "K.Concepcion",
+      "team": "CLE",
+      "week": 10,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "O.Zaccheaus",
+      "team": "ATL",
+      "week": 10,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "D.Boston",
       "team": "CLE",
       "week": 10,
       "redZoneShare": 0.111
+    },
+    {
+      "player": "K.McCord",
+      "team": "MIA",
+      "week": 10,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "B.Sinnott",
+      "team": "WAS",
+      "week": 10,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "B.Skowronek",
+      "team": "PIT",
+      "week": 10,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "H.Fannin",
+      "team": "CLE",
+      "week": 10,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "N.Boerkircher",
+      "team": "JAX",
+      "week": 10,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "L.Larison",
+      "team": "NE",
+      "week": 10,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "D.Allen",
+      "team": "LA",
+      "week": 10,
+      "redZoneShare": 0.083
     },
     {
       "player": "D.Sample",
@@ -1083,10 +1017,100 @@
       "redZoneShare": 0.083
     },
     {
+      "player": "E.Demercado",
+      "team": "HOU",
+      "week": 10,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "T.Higbee",
+      "team": "LA",
+      "week": 10,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "J.Lane",
+      "team": "BAL",
+      "week": 10,
+      "redZoneShare": 0.111
+    },
+    {
       "player": "R.Davis",
       "team": "BUF",
       "week": 10,
       "redZoneShare": 0.1
+    },
+    {
+      "player": "J.Wright",
+      "team": "MIA",
+      "week": 10,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "B.Collins",
+      "team": "ATL",
+      "week": 10,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "D.Metcalf",
+      "team": "PIT",
+      "week": 10,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "D.Watson",
+      "team": "CLE",
+      "week": 10,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "D.Meyers",
+      "team": "CIN",
+      "week": 10,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "I.Williams",
+      "team": "NYJ",
+      "week": 10,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "T.Higgins",
+      "team": "CIN",
+      "week": 10,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Corbin",
+      "team": "DAL",
+      "week": 11,
+      "redZoneShare": 0.053
+    },
+    {
+      "player": "C.Ridley",
+      "team": "TEN",
+      "week": 11,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "M.Carter",
+      "team": "TEN",
+      "week": 11,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "I.Thomas",
+      "team": "LV",
+      "week": 11,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "S.McGowan",
+      "team": "IND",
+      "week": 11,
+      "redZoneShare": 0.5
     },
     {
       "player": "K.Latu",
@@ -1095,34 +1119,22 @@
       "redZoneShare": 0.077
     },
     {
-      "player": "C.Loveland",
-      "team": "CHI",
-      "week": 11,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "J.Jennings",
-      "team": "MIN",
-      "week": 11,
-      "redZoneShare": 0.125
-    },
-    {
       "player": "D.Dallas",
       "team": "MIN",
       "week": 11,
       "redZoneShare": 0.125
     },
     {
-      "player": "D.Moore",
-      "team": "BUF",
-      "week": 11,
-      "redZoneShare": 0.231
-    },
-    {
-      "player": "J.Nailor",
-      "team": "LV",
+      "player": "T.Shough",
+      "team": "NO",
       "week": 11,
       "redZoneShare": 0.143
+    },
+    {
+      "player": "N.Gray",
+      "team": "KC",
+      "week": 11,
+      "redZoneShare": 0.091
     },
     {
       "player": "C.Tate",
@@ -1131,14 +1143,14 @@
       "redZoneShare": 0.2
     },
     {
-      "player": "T.Hurst",
-      "team": "TB",
+      "player": "J.Goff",
+      "team": "DET",
       "week": 11,
-      "redZoneShare": 0.182
+      "redZoneShare": 0.1
     },
     {
-      "player": "C.Ridley",
-      "team": "TEN",
+      "player": "K.Vidal",
+      "team": "LAC",
       "week": 11,
       "redZoneShare": 0.1
     },
@@ -1149,76 +1161,34 @@
       "redZoneShare": 0.133
     },
     {
+      "player": "G.Wilson",
+      "team": "NYJ",
+      "week": 11,
+      "redZoneShare": 0.071
+    },
+    {
       "player": "Bri.Thomas",
       "team": "JAX",
       "week": 11,
       "redZoneShare": 0.133
     },
     {
-      "player": "N.Gray",
-      "team": "KC",
+      "player": "M.Nabers",
+      "team": "NYG",
       "week": 11,
-      "redZoneShare": 0.091
+      "redZoneShare": 0.25
     },
     {
-      "player": "X.Worthy",
-      "team": "KC",
+      "player": "C.Loveland",
+      "team": "CHI",
       "week": 11,
-      "redZoneShare": 0.091
+      "redZoneShare": 0.167
     },
     {
-      "player": "A.Prentice",
-      "team": "DEN",
+      "player": "T.Hurst",
+      "team": "TB",
       "week": 11,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "M.Carter",
-      "team": "TEN",
-      "week": 11,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "K.Vidal",
-      "team": "LAC",
-      "week": 11,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "T.Shough",
-      "team": "NO",
-      "week": 11,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "Q.Johnston",
-      "team": "LAC",
-      "week": 11,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "P.Washington",
-      "team": "JAX",
-      "week": 11,
-      "redZoneShare": 0.267
-    },
-    {
-      "player": "J.Daniels",
-      "team": "WAS",
-      "week": 11,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "J.Goff",
-      "team": "DET",
-      "week": 11,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "I.Thomas",
-      "team": "LV",
-      "week": 11,
-      "redZoneShare": 0.143
+      "redZoneShare": 0.182
     },
     {
       "player": "R.Wilson",
@@ -1227,28 +1197,16 @@
       "redZoneShare": 0.125
     },
     {
-      "player": "J.Bech",
-      "team": "LV",
+      "player": "J.Daniels",
+      "team": "WAS",
       "week": 11,
-      "redZoneShare": 0.286
+      "redZoneShare": 0.111
     },
     {
-      "player": "J.Corbin",
-      "team": "DAL",
-      "week": 11,
-      "redZoneShare": 0.053
-    },
-    {
-      "player": "G.Bartholomew",
-      "team": "MIN",
+      "player": "M.Hurleman",
+      "team": "PIT",
       "week": 11,
       "redZoneShare": 0.25
-    },
-    {
-      "player": "F.Mendoza",
-      "team": "LV",
-      "week": 11,
-      "redZoneShare": 0.143
     },
     {
       "player": "S.Shepard",
@@ -1263,44 +1221,62 @@
       "redZoneShare": 0.3
     },
     {
+      "player": "D.Moore",
+      "team": "BUF",
+      "week": 11,
+      "redZoneShare": 0.231
+    },
+    {
+      "player": "A.Prentice",
+      "team": "DEN",
+      "week": 11,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "Q.Johnston",
+      "team": "LAC",
+      "week": 11,
+      "redZoneShare": 0.1
+    },
+    {
       "player": "R.Bateman",
       "team": "BAL",
       "week": 11,
       "redZoneShare": 0.111
     },
     {
-      "player": "S.McGowan",
-      "team": "IND",
+      "player": "P.Washington",
+      "team": "JAX",
       "week": 11,
-      "redZoneShare": 0.5
+      "redZoneShare": 0.267
     },
     {
-      "player": "A.Dulin",
-      "team": "IND",
+      "player": "A.Williams",
+      "team": "WAS",
       "week": 11,
-      "redZoneShare": 0.5
+      "redZoneShare": 0.222
     },
     {
-      "player": "G.Wilson",
-      "team": "NYJ",
+      "player": "J.Jennings",
+      "team": "MIN",
       "week": 11,
-      "redZoneShare": 0.071
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Nailor",
+      "team": "LV",
+      "week": 11,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "A.Trautman",
+      "team": "DEN",
+      "week": 11,
+      "redZoneShare": 0.111
     },
     {
       "player": "S.Fehoko",
       "team": "ARI",
-      "week": 11,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "M.Nabers",
-      "team": "NYG",
-      "week": 11,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "M.Hurleman",
-      "team": "PIT",
       "week": 11,
       "redZoneShare": 0.25
     },
@@ -1311,40 +1287,46 @@
       "redZoneShare": 0.286
     },
     {
-      "player": "A.Williams",
-      "team": "WAS",
+      "player": "J.Bech",
+      "team": "LV",
       "week": 11,
-      "redZoneShare": 0.222
+      "redZoneShare": 0.286
     },
     {
-      "player": "A.Trautman",
-      "team": "DEN",
+      "player": "F.Mendoza",
+      "team": "LV",
       "week": 11,
-      "redZoneShare": 0.111
+      "redZoneShare": 0.143
     },
     {
-      "player": "W.Marks",
-      "team": "HOU",
-      "week": 12,
-      "redZoneShare": 0.4
-    },
-    {
-      "player": "T.Warren",
-      "team": "IND",
-      "week": 12,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "Z.Knight",
-      "team": "ARI",
-      "week": 12,
+      "player": "G.Bartholomew",
+      "team": "MIN",
+      "week": 11,
       "redZoneShare": 0.25
     },
     {
-      "player": "A.Richardson",
+      "player": "A.Dulin",
       "team": "IND",
+      "week": 11,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "X.Worthy",
+      "team": "KC",
+      "week": 11,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "Z.Jones",
+      "team": "ARI",
       "week": 12,
-      "redZoneShare": 0.444
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "Z.Flowers",
+      "team": "BAL",
+      "week": 12,
+      "redZoneShare": 0.2
     },
     {
       "player": "Z.Ertz",
@@ -1353,124 +1335,10 @@
       "redZoneShare": 0.333
     },
     {
-      "player": "B.Allen",
-      "team": "NYJ",
-      "week": 12,
-      "redZoneShare": 0.375
-    },
-    {
-      "player": "G.Dulcich",
-      "team": "MIA",
-      "week": 12,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "H.Henry",
-      "team": "NE",
-      "week": 12,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "S.Ahmed",
-      "team": "CHI",
-      "week": 12,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "I.TeSlaa",
-      "team": "DET",
-      "week": 12,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "R.White",
-      "team": "WAS",
-      "week": 12,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "J.Cameron",
-      "team": "JAX",
-      "week": 12,
-      "redZoneShare": 0.176
-    },
-    {
-      "player": "C.Okonkwo",
-      "team": "WAS",
-      "week": 12,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "O.Gordon",
-      "team": "MIA",
-      "week": 12,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "O.Gadsden",
-      "team": "LAC",
-      "week": 12,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "O.Delp",
-      "team": "NO",
-      "week": 12,
-      "redZoneShare": 0.067
-    },
-    {
-      "player": "K.Black",
-      "team": "SF",
-      "week": 12,
-      "redZoneShare": 0.071
-    },
-    {
-      "player": "K.Monangai",
-      "team": "CHI",
-      "week": 12,
-      "redZoneShare": 0.333
-    },
-    {
-      "player": "K.Coleman",
-      "team": "MIA",
-      "week": 12,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "K.Shakir",
-      "team": "BUF",
-      "week": 12,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "B.Sharp",
-      "team": "TB",
-      "week": 12,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "B.Strange",
-      "team": "JAX",
-      "week": 12,
-      "redZoneShare": 0.059
-    },
-    {
-      "player": "E.Johnson",
+      "player": "R.Rice",
       "team": "KC",
       "week": 12,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "E.Higgins",
-      "team": "ARI",
-      "week": 12,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "S.Carlson",
-      "team": "CHI",
-      "week": 12,
-      "redZoneShare": 0.083
+      "redZoneShare": 0.4
     },
     {
       "player": "R.Odunze",
@@ -1485,16 +1353,106 @@
       "redZoneShare": 0.5
     },
     {
-      "player": "R.Rice",
-      "team": "KC",
+      "player": "O.Gordon",
+      "team": "MIA",
+      "week": 12,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "B.Strange",
+      "team": "JAX",
+      "week": 12,
+      "redZoneShare": 0.059
+    },
+    {
+      "player": "B.Sharp",
+      "team": "TB",
+      "week": 12,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "W.Marks",
+      "team": "HOU",
       "week": 12,
       "redZoneShare": 0.4
     },
     {
-      "player": "T.Hockenson",
+      "player": "B.Hall",
+      "team": "NYJ",
+      "week": 12,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "C.Kupp",
+      "team": "SEA",
+      "week": 12,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "C.Douglas",
+      "team": "MIA",
+      "week": 12,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "C.Dike",
+      "team": "TEN",
+      "week": 12,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "T.Warren",
+      "team": "IND",
+      "week": 12,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "C.Brooks",
+      "team": "GB",
+      "week": 12,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "O.Gadsden",
+      "team": "LAC",
+      "week": 12,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "O.Delp",
+      "team": "NO",
+      "week": 12,
+      "redZoneShare": 0.067
+    },
+    {
+      "player": "M.Stafford",
+      "team": "LA",
+      "week": 12,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "M.Price",
       "team": "MIN",
       "week": 12,
-      "redZoneShare": 0.231
+      "redZoneShare": 0.077
+    },
+    {
+      "player": "M.Penix",
+      "team": "ATL",
+      "week": 12,
+      "redZoneShare": 0.4
+    },
+    {
+      "player": "C.Watson",
+      "team": "GB",
+      "week": 12,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "C.Skattebo",
+      "team": "NYG",
+      "week": 12,
+      "redZoneShare": 0.1
     },
     {
       "player": "C.Otton",
@@ -1509,64 +1467,52 @@
       "redZoneShare": 0.067
     },
     {
-      "player": "C.Skattebo",
-      "team": "NYG",
+      "player": "C.Okonkwo",
+      "team": "WAS",
+      "week": 12,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "M.Lemon",
+      "team": "PHI",
+      "week": 12,
+      "redZoneShare": 0.333
+    },
+    {
+      "player": "M.Jones",
+      "team": "SF",
+      "week": 12,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "M.Gesicki",
+      "team": "CIN",
+      "week": 12,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "M.Andrews",
+      "team": "BAL",
       "week": 12,
       "redZoneShare": 0.1
     },
     {
-      "player": "T.Harris",
-      "team": "LAC",
+      "player": "L.Burden",
+      "team": "CHI",
+      "week": 12,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "L.Borom",
+      "team": "DET",
       "week": 12,
       "redZoneShare": 0.091
     },
     {
-      "player": "T.Fidone",
-      "team": "NYG",
+      "player": "K.Williams",
+      "team": "LA",
       "week": 12,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "C.Watson",
-      "team": "GB",
-      "week": 12,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "C.Dike",
-      "team": "TEN",
-      "week": 12,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "C.Brooks",
-      "team": "GB",
-      "week": 12,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "C.Douglas",
-      "team": "MIA",
-      "week": 12,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "C.Kupp",
-      "team": "SEA",
-      "week": 12,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "D.Samuel",
-      "team": "SF",
-      "week": 12,
-      "redZoneShare": 0.214
-    },
-    {
-      "player": "T.Burks",
-      "team": "WAS",
-      "week": 12,
-      "redZoneShare": 0.111
+      "redZoneShare": 0.417
     },
     {
       "player": "T.Dell",
@@ -1575,34 +1521,22 @@
       "redZoneShare": 0.2
     },
     {
-      "player": "D.Schultz",
-      "team": "HOU",
+      "player": "T.Burks",
+      "team": "WAS",
       "week": 12,
-      "redZoneShare": 0.4
+      "redZoneShare": 0.111
     },
     {
-      "player": "D.Uiagalelei",
-      "team": "LAC",
+      "player": "K.Shakir",
+      "team": "BUF",
       "week": 12,
-      "redZoneShare": 0.091
+      "redZoneShare": 0.083
     },
     {
-      "player": "J.Hill",
+      "player": "D.Henry",
       "team": "BAL",
       "week": 12,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "J.McCarthy",
-      "team": "NYG",
-      "week": 12,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "J.Love",
-      "team": "GB",
-      "week": 12,
-      "redZoneShare": 0.2
+      "redZoneShare": 0.6
     },
     {
       "player": "C.Young",
@@ -1617,28 +1551,46 @@
       "redZoneShare": 0.059
     },
     {
-      "player": "D.Henry",
-      "team": "BAL",
-      "week": 12,
-      "redZoneShare": 0.6
-    },
-    {
-      "player": "J.Miller",
-      "team": "ATL",
-      "week": 12,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "J.Milton",
-      "team": "PHI",
+      "player": "K.Monangai",
+      "team": "CHI",
       "week": 12,
       "redZoneShare": 0.333
     },
     {
-      "player": "J.Metchie",
-      "team": "CAR",
+      "player": "K.Coleman",
+      "team": "MIA",
       "week": 12,
-      "redZoneShare": 0.062
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "K.Black",
+      "team": "SF",
+      "week": 12,
+      "redZoneShare": 0.071
+    },
+    {
+      "player": "T.Fidone",
+      "team": "NYG",
+      "week": 12,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "D.Uiagalelei",
+      "team": "LAC",
+      "week": 12,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "D.Schultz",
+      "team": "HOU",
+      "week": 12,
+      "redZoneShare": 0.4
+    },
+    {
+      "player": "D.Samuel",
+      "team": "SF",
+      "week": 12,
+      "redZoneShare": 0.214
     },
     {
       "player": "J.Tyson",
@@ -1647,16 +1599,16 @@
       "redZoneShare": 0.067
     },
     {
-      "player": "J.Taylor",
-      "team": "IND",
-      "week": 12,
-      "redZoneShare": 0.444
-    },
-    {
       "player": "J.Tolbert",
       "team": "MIA",
       "week": 12,
       "redZoneShare": 0.143
+    },
+    {
+      "player": "J.Taylor",
+      "team": "IND",
+      "week": 12,
+      "redZoneShare": 0.444
     },
     {
       "player": "J.Price",
@@ -1665,40 +1617,82 @@
       "redZoneShare": 0.5
     },
     {
-      "player": "B.Hall",
-      "team": "NYJ",
+      "player": "T.Harris",
+      "team": "LAC",
       "week": 12,
-      "redZoneShare": 0.5
+      "redZoneShare": 0.091
     },
     {
-      "player": "M.Stafford",
-      "team": "LA",
+      "player": "J.Milton",
+      "team": "PHI",
       "week": 12,
-      "redZoneShare": 0.083
+      "redZoneShare": 0.333
     },
     {
-      "player": "M.Penix",
+      "player": "J.Miller",
       "team": "ATL",
       "week": 12,
-      "redZoneShare": 0.4
+      "redZoneShare": 0.1
     },
     {
-      "player": "M.Jones",
-      "team": "SF",
+      "player": "J.Metchie",
+      "team": "CAR",
+      "week": 12,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "J.McCarthy",
+      "team": "NYG",
+      "week": 12,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "G.Dulcich",
+      "team": "MIA",
       "week": 12,
       "redZoneShare": 0.143
     },
     {
-      "player": "M.Price",
-      "team": "MIN",
+      "player": "E.Johnson",
+      "team": "KC",
       "week": 12,
-      "redZoneShare": 0.077
+      "redZoneShare": 0.2
     },
     {
-      "player": "M.Lemon",
-      "team": "PHI",
+      "player": "E.Higgins",
+      "team": "ARI",
       "week": 12,
-      "redZoneShare": 0.333
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "T.McBride",
+      "team": "ARI",
+      "week": 12,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Love",
+      "team": "GB",
+      "week": 12,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "J.Hill",
+      "team": "BAL",
+      "week": 12,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "I.TeSlaa",
+      "team": "DET",
+      "week": 12,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "J.Cameron",
+      "team": "JAX",
+      "week": 12,
+      "redZoneShare": 0.176
     },
     {
       "player": "A.Ekeler",
@@ -1713,6 +1707,24 @@
       "redZoneShare": 0.125
     },
     {
+      "player": "S.Carlson",
+      "team": "CHI",
+      "week": 12,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "S.Ahmed",
+      "team": "CHI",
+      "week": 12,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "R.White",
+      "team": "WAS",
+      "week": 12,
+      "redZoneShare": 0.111
+    },
+    {
       "player": "S.LaPorta",
       "team": "DET",
       "week": 12,
@@ -1725,64 +1737,40 @@
       "redZoneShare": 0.111
     },
     {
-      "player": "T.McBride",
+      "player": "B.Allen",
+      "team": "NYJ",
+      "week": 12,
+      "redZoneShare": 0.375
+    },
+    {
+      "player": "A.Richardson",
+      "team": "IND",
+      "week": 12,
+      "redZoneShare": 0.444
+    },
+    {
+      "player": "Z.Knight",
       "team": "ARI",
       "week": 12,
-      "redZoneShare": 0.125
+      "redZoneShare": 0.25
     },
     {
-      "player": "L.Borom",
-      "team": "DET",
-      "week": 12,
-      "redZoneShare": 0.091
+      "player": "A.Abdullah",
+      "team": "JAX",
+      "week": 13,
+      "redZoneShare": 0.167
     },
     {
-      "player": "L.Burden",
-      "team": "CHI",
-      "week": 12,
-      "redZoneShare": 0.083
+      "player": "A.Estime",
+      "team": "NO",
+      "week": 13,
+      "redZoneShare": 0.167
     },
     {
-      "player": "K.Williams",
-      "team": "LA",
-      "week": 12,
-      "redZoneShare": 0.417
-    },
-    {
-      "player": "M.Andrews",
-      "team": "BAL",
-      "week": 12,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "M.Gesicki",
+      "player": "A.Iosivas",
       "team": "CIN",
-      "week": 12,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "Z.Flowers",
-      "team": "BAL",
-      "week": 12,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "Z.Jones",
-      "team": "ARI",
-      "week": 12,
+      "week": 13,
       "redZoneShare": 0.125
-    },
-    {
-      "player": "X.Restrepo",
-      "team": "TEN",
-      "week": 13,
-      "redZoneShare": 0.133
-    },
-    {
-      "player": "A.Barner",
-      "team": "SEA",
-      "week": 13,
-      "redZoneShare": 0.158
     },
     {
       "player": "X.Hutchinson",
@@ -1791,10 +1779,484 @@
       "redZoneShare": 0.143
     },
     {
+      "player": "X.Restrepo",
+      "team": "TEN",
+      "week": 13,
+      "redZoneShare": 0.133
+    },
+    {
+      "player": "X.Smith",
+      "team": "LA",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "A.Kamara",
+      "team": "NO",
+      "week": 13,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "R.Stevenson",
+      "team": "NE",
+      "week": 13,
+      "redZoneShare": 0.667
+    },
+    {
+      "player": "A.St. Brown",
+      "team": "DET",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "R.Sanders",
+      "team": "CLE",
+      "week": 13,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "R.Shaheed",
+      "team": "SEA",
+      "week": 13,
+      "redZoneShare": 0.053
+    },
+    {
+      "player": "S.Barkley",
+      "team": "PHI",
+      "week": 13,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "R.Virgil",
+      "team": "ARI",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "A.Barner",
+      "team": "SEA",
+      "week": 13,
+      "redZoneShare": 0.158
+    },
+    {
       "player": "Z.Branch",
       "team": "ATL",
       "week": 13,
       "redZoneShare": 0.167
+    },
+    {
+      "player": "J.Endries",
+      "team": "CIN",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Chase",
+      "team": "CIN",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "T.Johnson",
+      "team": "BUF",
+      "week": 13,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Coker",
+      "team": "CAR",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Coleman",
+      "team": "DEN",
+      "week": 13,
+      "redZoneShare": 0.333
+    },
+    {
+      "player": "J.Cook",
+      "team": "BUF",
+      "week": 13,
+      "redZoneShare": 0.417
+    },
+    {
+      "player": "J.Croskey-Merritt",
+      "team": "WAS",
+      "week": 13,
+      "redZoneShare": 0.8
+    },
+    {
+      "player": "J.Downs",
+      "team": "KC",
+      "week": 13,
+      "redZoneShare": 0.4
+    },
+    {
+      "player": "I.Likely",
+      "team": "NYG",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "G.Kittle",
+      "team": "SF",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "G.Pickens",
+      "team": "DAL",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "T.Kelce",
+      "team": "KC",
+      "week": 13,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "H.Wallace",
+      "team": "ARI",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "J.Burrow",
+      "team": "CIN",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Allen",
+      "team": "BUF",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "J.Watkins",
+      "team": "SF",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "J.Ford",
+      "team": "ARI",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "J.Gibbs",
+      "team": "DET",
+      "week": 13,
+      "redZoneShare": 0.444
+    },
+    {
+      "player": "J.Jefferson",
+      "team": "MIN",
+      "week": 13,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "J.Jacobs",
+      "team": "GB",
+      "week": 13,
+      "redZoneShare": 0.273
+    },
+    {
+      "player": "J.Johnson",
+      "team": "NO",
+      "week": 13,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Jeudy",
+      "team": "CLE",
+      "week": 13,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "E.Engram",
+      "team": "DEN",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "E.Egbuka",
+      "team": "TB",
+      "week": 13,
+      "redZoneShare": 0.182
+    },
+    {
+      "player": "E.Ayomanor",
+      "team": "TEN",
+      "week": 13,
+      "redZoneShare": 0.067
+    },
+    {
+      "player": "T.Lawrence",
+      "team": "JAX",
+      "week": 13,
+      "redZoneShare": 0.333
+    },
+    {
+      "player": "E.Wilson",
+      "team": "SEA",
+      "week": 13,
+      "redZoneShare": 0.105
+    },
+    {
+      "player": "E.Raridon",
+      "team": "NE",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "E.Hull",
+      "team": "ARI",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "T.McMillan",
+      "team": "CAR",
+      "week": 13,
+      "redZoneShare": 0.375
+    },
+    {
+      "player": "D.Singletary",
+      "team": "NYG",
+      "week": 13,
+      "redZoneShare": 0.273
+    },
+    {
+      "player": "D.Prescott",
+      "team": "DAL",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "G.Bernard",
+      "team": "PIT",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "G.Dortch",
+      "team": "BUF",
+      "week": 13,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "J.Meyers",
+      "team": "JAX",
+      "week": 13,
+      "redZoneShare": 0.333
+    },
+    {
+      "player": "J.Waddle",
+      "team": "DEN",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "J.Warren",
+      "team": "PIT",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "D.Swift",
+      "team": "CHI",
+      "week": 13,
+      "redZoneShare": 1.0
+    },
+    {
+      "player": "D.Sampson",
+      "team": "CLE",
+      "week": 13,
+      "redZoneShare": 0.1
+    },
+    {
+      "player": "D.Smith",
+      "team": "PHI",
+      "week": 13,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "J.Winston",
+      "team": "NYG",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "J.Williams",
+      "team": "DET",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "D.Washington",
+      "team": "PIT",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "D.Waller",
+      "team": "CAR",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "D.Vele",
+      "team": "NO",
+      "week": 13,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "M.Klein",
+      "team": "HOU",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "C.Lamb",
+      "team": "DAL",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "T.Tremble",
+      "team": "CAR",
+      "week": 13,
+      "redZoneShare": 0.125
+    },
+    {
+      "player": "C.McCaffrey",
+      "team": "SF",
+      "week": 13,
+      "redZoneShare": 0.375
+    },
+    {
+      "player": "C.Rodriguez",
+      "team": "JAX",
+      "week": 13,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "K.Allen",
+      "team": "SF",
+      "week": 13,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "T.Etienne",
+      "team": "NO",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "T.Felton",
+      "team": "MIN",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "K.Johnson",
+      "team": "GB",
+      "week": 13,
+      "redZoneShare": 0.455
+    },
+    {
+      "player": "K.Mitchell",
+      "team": "LAC",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "K.Pitts",
+      "team": "ATL",
+      "week": 13,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "D.Bellinger",
+      "team": "TEN",
+      "week": 13,
+      "redZoneShare": 0.067
+    },
+    {
+      "player": "T.Pollard",
+      "team": "TEN",
+      "week": 13,
+      "redZoneShare": 0.467
+    },
+    {
+      "player": "D.Kincaid",
+      "team": "BUF",
+      "week": 13,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "D.Knox",
+      "team": "BUF",
+      "week": 13,
+      "redZoneShare": 0.083
+    },
+    {
+      "player": "D.London",
+      "team": "ATL",
+      "week": 13,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "D.Montgomery",
+      "team": "HOU",
+      "week": 13,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "D.Mooney",
+      "team": "NYG",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "D.Njoku",
+      "team": "LAC",
+      "week": 13,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "K.Slovis",
+      "team": "ARI",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "K.Walker",
+      "team": "KC",
+      "week": 13,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "L.Farrell",
+      "team": "SF",
+      "week": 13,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "L.McConkey",
+      "team": "LAC",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "L.Nichols",
+      "team": "PIT",
+      "week": 13,
+      "redZoneShare": 0.125
     },
     {
       "player": "M.Evans",
@@ -1809,112 +2271,16 @@
       "redZoneShare": 0.091
     },
     {
-      "player": "A.Jones",
-      "team": "MIN",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "W.Shipley",
-      "team": "PHI",
-      "week": 13,
-      "redZoneShare": 0.429
-    },
-    {
-      "player": "X.Smith",
-      "team": "LA",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "N.Collins",
-      "team": "HOU",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "L.McConkey",
-      "team": "LAC",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "L.Farrell",
-      "team": "SF",
-      "week": 13,
-      "redZoneShare": 0.062
-    },
-    {
-      "player": "L.Nichols",
-      "team": "PIT",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "T.Lawrence",
-      "team": "JAX",
-      "week": 13,
-      "redZoneShare": 0.333
-    },
-    {
-      "player": "B.Wright",
+      "player": "S.Vaki",
       "team": "DET",
       "week": 13,
-      "redZoneShare": 0.111
+      "redZoneShare": 0.222
     },
     {
-      "player": "K.Walker",
-      "team": "KC",
+      "player": "T.Allgeier",
+      "team": "ARI",
       "week": 13,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "N.Fant",
-      "team": "NO",
-      "week": 13,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "A.Iosivas",
-      "team": "CIN",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "A.Estime",
-      "team": "NO",
-      "week": 13,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "G.Kittle",
-      "team": "SF",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "M.Rudolph",
-      "team": "PIT",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "M.Mims",
-      "team": "DEN",
-      "week": 13,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "M.Mariota",
-      "team": "WAS",
-      "week": 13,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "M.Klein",
-      "team": "HOU",
-      "week": 13,
-      "redZoneShare": 0.143
+      "redZoneShare": 0.545
     },
     {
       "player": "M.Golden",
@@ -1941,214 +2307,16 @@
       "redZoneShare": 0.25
     },
     {
-      "player": "B.Irving",
-      "team": "TB",
-      "week": 13,
-      "redZoneShare": 0.636
-    },
-    {
-      "player": "B.Corum",
-      "team": "LA",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "B.Nix",
-      "team": "DEN",
-      "week": 13,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "B.Purdy",
-      "team": "SF",
-      "week": 13,
-      "redZoneShare": 0.062
-    },
-    {
-      "player": "B.Mayfield",
-      "team": "TB",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "B.Melton",
-      "team": "GB",
-      "week": 13,
-      "redZoneShare": 0.182
-    },
-    {
-      "player": "J.Meyers",
-      "team": "JAX",
-      "week": 13,
-      "redZoneShare": 0.333
-    },
-    {
-      "player": "J.Warren",
-      "team": "PIT",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "P.Ricard",
-      "team": "NYG",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "P.Freiermuth",
-      "team": "PIT",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "P.Mafah",
-      "team": "NYG",
-      "week": 13,
-      "redZoneShare": 0.273
-    },
-    {
-      "player": "D.Knox",
-      "team": "BUF",
-      "week": 13,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "D.London",
-      "team": "ATL",
-      "week": 13,
-      "redZoneShare": 0.5
-    },
-    {
-      "player": "D.Kincaid",
-      "team": "BUF",
-      "week": 13,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "D.Njoku",
-      "team": "LAC",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "D.Montgomery",
-      "team": "HOU",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "D.Mooney",
-      "team": "NYG",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "J.Mason",
-      "team": "MIN",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "D.Bellinger",
-      "team": "TEN",
-      "week": 13,
-      "redZoneShare": 0.067
-    },
-    {
-      "player": "J.Johnson",
-      "team": "NO",
-      "week": 13,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "J.Jefferson",
-      "team": "MIN",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "P.Bryant",
-      "team": "DEN",
-      "week": 13,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "O.Hampton",
-      "team": "LAC",
-      "week": 13,
-      "redZoneShare": 0.429
-    },
-    {
-      "player": "D.Swift",
-      "team": "CHI",
-      "week": 13,
-      "redZoneShare": 1.0
-    },
-    {
-      "player": "R.Doubs",
-      "team": "NE",
-      "week": 13,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "Q.Judkins",
-      "team": "CLE",
+      "player": "C.Allen",
+      "team": "KC",
       "week": 13,
       "redZoneShare": 0.2
     },
     {
-      "player": "J.Jeudy",
-      "team": "CLE",
+      "player": "V.Jones",
+      "team": "SEA",
       "week": 13,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "J.Jacobs",
-      "team": "GB",
-      "week": 13,
-      "redZoneShare": 0.273
-    },
-    {
-      "player": "D.Singletary",
-      "team": "NYG",
-      "week": 13,
-      "redZoneShare": 0.273
-    },
-    {
-      "player": "D.Smith",
-      "team": "PHI",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "D.Sampson",
-      "team": "CLE",
-      "week": 13,
-      "redZoneShare": 0.1
-    },
-    {
-      "player": "D.Vele",
-      "team": "NO",
-      "week": 13,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "T.Allgeier",
-      "team": "ARI",
-      "week": 13,
-      "redZoneShare": 0.545
-    },
-    {
-      "player": "D.Prescott",
-      "team": "DAL",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "T.Etienne",
-      "team": "NO",
-      "week": 13,
-      "redZoneShare": 0.25
+      "redZoneShare": 0.053
     },
     {
       "player": "C.Brown",
@@ -2157,28 +2325,10 @@
       "redZoneShare": 0.125
     },
     {
-      "player": "C.Lamb",
-      "team": "DAL",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "C.Hubbard",
-      "team": "CAR",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
       "player": "C.Daniels",
       "team": "LA",
       "week": 13,
       "redZoneShare": 0.25
-    },
-    {
-      "player": "C.Allen",
-      "team": "KC",
-      "week": 13,
-      "redZoneShare": 0.2
     },
     {
       "player": "C.Godwin",
@@ -2193,232 +2343,16 @@
       "redZoneShare": 0.2
     },
     {
-      "player": "T.Felton",
-      "team": "MIN",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "J.Watkins",
-      "team": "SF",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "J.Waddle",
-      "team": "DEN",
-      "week": 13,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "T.Kelce",
-      "team": "KC",
-      "week": 13,
-      "redZoneShare": 0.2
-    },
-    {
-      "player": "T.Johnson",
-      "team": "BUF",
-      "week": 13,
-      "redZoneShare": 0.083
-    },
-    {
-      "player": "C.Rodriguez",
-      "team": "JAX",
-      "week": 13,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "J.Downs",
-      "team": "KC",
-      "week": 13,
-      "redZoneShare": 0.4
-    },
-    {
-      "player": "J.Endries",
-      "team": "CIN",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "J.Gibbs",
-      "team": "DET",
-      "week": 13,
-      "redZoneShare": 0.444
-    },
-    {
-      "player": "J.Ford",
-      "team": "ARI",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "R.Flournoy",
-      "team": "DAL",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "J.Croskey-Merritt",
+      "player": "M.Mariota",
       "team": "WAS",
       "week": 13,
-      "redZoneShare": 0.8
-    },
-    {
-      "player": "R.Sanders",
-      "team": "CLE",
-      "week": 13,
       "redZoneShare": 0.2
     },
     {
-      "player": "E.Engram",
+      "player": "M.Mims",
       "team": "DEN",
       "week": 13,
       "redZoneShare": 0.111
-    },
-    {
-      "player": "E.Hull",
-      "team": "ARI",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "S.Barkley",
-      "team": "PHI",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "E.Wilson",
-      "team": "SEA",
-      "week": 13,
-      "redZoneShare": 0.105
-    },
-    {
-      "player": "D.Waller",
-      "team": "CAR",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "D.Washington",
-      "team": "PIT",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "E.Egbuka",
-      "team": "TB",
-      "week": 13,
-      "redZoneShare": 0.182
-    },
-    {
-      "player": "E.Ayomanor",
-      "team": "TEN",
-      "week": 13,
-      "redZoneShare": 0.067
-    },
-    {
-      "player": "S.Vaki",
-      "team": "DET",
-      "week": 13,
-      "redZoneShare": 0.222
-    },
-    {
-      "player": "E.Raridon",
-      "team": "NE",
-      "week": 13,
-      "redZoneShare": 0.111
-    },
-    {
-      "player": "B.Robinson",
-      "team": "ATL",
-      "week": 13,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "T.Pollard",
-      "team": "TEN",
-      "week": 13,
-      "redZoneShare": 0.467
-    },
-    {
-      "player": "T.McMillan",
-      "team": "CAR",
-      "week": 13,
-      "redZoneShare": 0.375
-    },
-    {
-      "player": "K.Mitchell",
-      "team": "LAC",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "K.Johnson",
-      "team": "GB",
-      "week": 13,
-      "redZoneShare": 0.455
-    },
-    {
-      "player": "K.Slovis",
-      "team": "ARI",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "K.Pitts",
-      "team": "ATL",
-      "week": 13,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "B.Spann-Ford",
-      "team": "DAL",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "N.Singleton",
-      "team": "TEN",
-      "week": 13,
-      "redZoneShare": 0.067
-    },
-    {
-      "player": "K.Allen",
-      "team": "SF",
-      "week": 13,
-      "redZoneShare": 0.062
-    },
-    {
-      "player": "J.Winston",
-      "team": "NYG",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "C.McCaffrey",
-      "team": "SF",
-      "week": 13,
-      "redZoneShare": 0.375
-    },
-    {
-      "player": "J.Williams",
-      "team": "DAL",
-      "week": 13,
-      "redZoneShare": 0.286
-    },
-    {
-      "player": "J.Cook",
-      "team": "BUF",
-      "week": 13,
-      "redZoneShare": 0.417
-    },
-    {
-      "player": "J.Coleman",
-      "team": "DEN",
-      "week": 13,
-      "redZoneShare": 0.333
     },
     {
       "player": "S.Perine",
@@ -2439,106 +2373,130 @@
       "redZoneShare": 0.3
     },
     {
-      "player": "J.Allen",
-      "team": "BUF",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "J.Coker",
-      "team": "CAR",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "J.Chase",
-      "team": "CIN",
-      "week": 13,
-      "redZoneShare": 0.25
-    },
-    {
-      "player": "J.Burrow",
-      "team": "CIN",
-      "week": 13,
-      "redZoneShare": 0.125
-    },
-    {
-      "player": "I.Likely",
-      "team": "NYG",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "R.Virgil",
-      "team": "ARI",
-      "week": 13,
-      "redZoneShare": 0.091
-    },
-    {
-      "player": "R.Stevenson",
-      "team": "NE",
-      "week": 13,
-      "redZoneShare": 0.667
-    },
-    {
-      "player": "R.Shaheed",
-      "team": "SEA",
-      "week": 13,
-      "redZoneShare": 0.053
-    },
-    {
-      "player": "G.Bernard",
+      "player": "M.Rudolph",
       "team": "PIT",
       "week": 13,
       "redZoneShare": 0.125
     },
     {
-      "player": "G.Dortch",
-      "team": "BUF",
+      "player": "N.Collins",
+      "team": "HOU",
+      "week": 13,
+      "redZoneShare": 0.286
+    },
+    {
+      "player": "N.Fant",
+      "team": "NO",
       "week": 13,
       "redZoneShare": 0.083
     },
     {
-      "player": "H.Wallace",
-      "team": "ARI",
+      "player": "N.Singleton",
+      "team": "TEN",
       "week": 13,
-      "redZoneShare": 0.091
+      "redZoneShare": 0.067
     },
     {
-      "player": "G.Pickens",
-      "team": "DAL",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "J.Addison",
-      "team": "MIN",
-      "week": 13,
-      "redZoneShare": 0.143
-    },
-    {
-      "player": "A.St. Brown",
+      "player": "B.Wright",
       "team": "DET",
       "week": 13,
       "redZoneShare": 0.111
     },
     {
-      "player": "A.Abdullah",
-      "team": "JAX",
+      "player": "B.Nix",
+      "team": "DEN",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "B.Irving",
+      "team": "TB",
+      "week": 13,
+      "redZoneShare": 0.636
+    },
+    {
+      "player": "B.Mayfield",
+      "team": "TB",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "B.Melton",
+      "team": "GB",
+      "week": 13,
+      "redZoneShare": 0.182
+    },
+    {
+      "player": "B.Robinson",
+      "team": "ATL",
       "week": 13,
       "redZoneShare": 0.167
     },
     {
-      "player": "A.Kamara",
-      "team": "NO",
-      "week": 13,
-      "redZoneShare": 0.167
-    },
-    {
-      "player": "T.Tremble",
+      "player": "C.Hubbard",
       "team": "CAR",
       "week": 13,
       "redZoneShare": 0.125
+    },
+    {
+      "player": "B.Corum",
+      "team": "LA",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "W.Shipley",
+      "team": "PHI",
+      "week": 13,
+      "redZoneShare": 0.429
+    },
+    {
+      "player": "B.Spann-Ford",
+      "team": "DAL",
+      "week": 13,
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "B.Purdy",
+      "team": "SF",
+      "week": 13,
+      "redZoneShare": 0.062
+    },
+    {
+      "player": "Q.Judkins",
+      "team": "CLE",
+      "week": 13,
+      "redZoneShare": 0.2
+    },
+    {
+      "player": "P.Ricard",
+      "team": "NYG",
+      "week": 13,
+      "redZoneShare": 0.091
+    },
+    {
+      "player": "P.Mafah",
+      "team": "NYG",
+      "week": 13,
+      "redZoneShare": 0.273
+    },
+    {
+      "player": "P.Freiermuth",
+      "team": "PIT",
+      "week": 13,
+      "redZoneShare": 0.25
+    },
+    {
+      "player": "P.Bryant",
+      "team": "DEN",
+      "week": 13,
+      "redZoneShare": 0.222
+    },
+    {
+      "player": "O.Hampton",
+      "team": "LAC",
+      "week": 13,
+      "redZoneShare": 0.429
     },
     {
       "player": "Z.Charbonnet",
@@ -2547,10 +2505,52 @@
       "redZoneShare": 0.632
     },
     {
-      "player": "V.Jones",
-      "team": "SEA",
+      "player": "R.Flournoy",
+      "team": "DAL",
       "week": 13,
-      "redZoneShare": 0.053
+      "redZoneShare": 0.143
+    },
+    {
+      "player": "R.Doubs",
+      "team": "NE",
+      "week": 13,
+      "redZoneShare": 0.111
+    },
+    {
+      "player": "J.Mason",
+      "team": "MIN",
+      "week": 14,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "H.Henry",
+      "team": "NE",
+      "week": 14,
+      "redZoneShare": 0.5
+    },
+    {
+      "player": "T.Hockenson",
+      "team": "MIN",
+      "week": 14,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "J.Addison",
+      "team": "MIN",
+      "week": 14,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "A.Jones",
+      "team": "MIN",
+      "week": 14,
+      "redZoneShare": 0.167
+    },
+    {
+      "player": "C.Kiner",
+      "team": "NE",
+      "week": 14,
+      "redZoneShare": 0.5
     }
   ],
   "teams": [
@@ -2579,16 +2579,34 @@
       "oppDefEpaPerPlay": 0.1169
     },
     {
-      "team": "JAX",
+      "team": "CLE",
       "week": 13,
-      "pressureRateAllowed": 0.238,
-      "oppDefEpaPerPlay": 0.0153
+      "pressureRateAllowed": 0.172,
+      "oppDefEpaPerPlay": -0.1606
+    },
+    {
+      "team": "DAL",
+      "week": 13,
+      "pressureRateAllowed": 0.121,
+      "oppDefEpaPerPlay": 0.2058
+    },
+    {
+      "team": "SEA",
+      "week": 13,
+      "pressureRateAllowed": 0.188,
+      "oppDefEpaPerPlay": -0.1588
     },
     {
       "team": "KC",
       "week": 13,
       "pressureRateAllowed": 0.022,
       "oppDefEpaPerPlay": -0.1014
+    },
+    {
+      "team": "MIA",
+      "week": 13,
+      "pressureRateAllowed": 0.241,
+      "oppDefEpaPerPlay": 0.2379
     },
     {
       "team": "LAC",
@@ -2603,40 +2621,16 @@
       "oppDefEpaPerPlay": 0.1045
     },
     {
-      "team": "MIA",
+      "team": "NYG",
       "week": 13,
-      "pressureRateAllowed": 0.241,
-      "oppDefEpaPerPlay": 0.2379
+      "pressureRateAllowed": 0.25,
+      "oppDefEpaPerPlay": 0.2931
     },
     {
-      "team": "MIN",
+      "team": "ARI",
       "week": 13,
-      "pressureRateAllowed": 0.136,
-      "oppDefEpaPerPlay": 0.0488
-    },
-    {
-      "team": "PHI",
-      "week": 13,
-      "pressureRateAllowed": 0.138,
-      "oppDefEpaPerPlay": 0.0719
-    },
-    {
-      "team": "NE",
-      "week": 13,
-      "pressureRateAllowed": 0.206,
-      "oppDefEpaPerPlay": 0.0693
-    },
-    {
-      "team": "ATL",
-      "week": 13,
-      "pressureRateAllowed": 0.07,
-      "oppDefEpaPerPlay": -0.0228
-    },
-    {
-      "team": "TB",
-      "week": 13,
-      "pressureRateAllowed": 0.1,
-      "oppDefEpaPerPlay": -0.0567
+      "pressureRateAllowed": 0.267,
+      "oppDefEpaPerPlay": 0.0759
     },
     {
       "team": "WAS",
@@ -2651,16 +2645,10 @@
       "oppDefEpaPerPlay": 0.0247
     },
     {
-      "team": "NYG",
+      "team": "PHI",
       "week": 13,
-      "pressureRateAllowed": 0.25,
-      "oppDefEpaPerPlay": 0.2931
-    },
-    {
-      "team": "ARI",
-      "week": 13,
-      "pressureRateAllowed": 0.267,
-      "oppDefEpaPerPlay": 0.0759
+      "pressureRateAllowed": 0.138,
+      "oppDefEpaPerPlay": 0.0719
     },
     {
       "team": "NO",
@@ -2669,70 +2657,16 @@
       "oppDefEpaPerPlay": 0.0746
     },
     {
-      "team": "DET",
-      "week": 13,
-      "pressureRateAllowed": 0.219,
-      "oppDefEpaPerPlay": -0.2477
-    },
-    {
-      "team": "CIN",
-      "week": 13,
-      "pressureRateAllowed": 0.308,
-      "oppDefEpaPerPlay": 0.0837
-    },
-    {
-      "team": "CLE",
-      "week": 13,
-      "pressureRateAllowed": 0.172,
-      "oppDefEpaPerPlay": -0.1606
-    },
-    {
-      "team": "DEN",
-      "week": 13,
-      "pressureRateAllowed": 0.067,
-      "oppDefEpaPerPlay": -0.1208
-    },
-    {
-      "team": "DAL",
-      "week": 13,
-      "pressureRateAllowed": 0.121,
-      "oppDefEpaPerPlay": 0.2058
-    },
-    {
-      "team": "GB",
-      "week": 13,
-      "pressureRateAllowed": 0.182,
-      "oppDefEpaPerPlay": -0.0429
-    },
-    {
-      "team": "HOU",
-      "week": 13,
-      "pressureRateAllowed": 0.098,
-      "oppDefEpaPerPlay": 0.1037
-    },
-    {
-      "team": "SF",
-      "week": 13,
-      "pressureRateAllowed": 0.132,
-      "oppDefEpaPerPlay": 0.0753
-    },
-    {
-      "team": "CHI",
-      "week": 13,
-      "pressureRateAllowed": 0.086,
-      "oppDefEpaPerPlay": -0.2516
-    },
-    {
       "team": "PIT",
       "week": 13,
       "pressureRateAllowed": 0.103,
       "oppDefEpaPerPlay": 0.027
     },
     {
-      "team": "SEA",
+      "team": "BUF",
       "week": 13,
-      "pressureRateAllowed": 0.188,
-      "oppDefEpaPerPlay": -0.1588
+      "pressureRateAllowed": 0.056,
+      "oppDefEpaPerPlay": 0.0762
     },
     {
       "team": "CAR",
@@ -2741,10 +2675,76 @@
       "oppDefEpaPerPlay": 0.2045
     },
     {
-      "team": "BUF",
+      "team": "DEN",
       "week": 13,
-      "pressureRateAllowed": 0.056,
-      "oppDefEpaPerPlay": 0.0762
+      "pressureRateAllowed": 0.067,
+      "oppDefEpaPerPlay": -0.1208
+    },
+    {
+      "team": "SF",
+      "week": 13,
+      "pressureRateAllowed": 0.132,
+      "oppDefEpaPerPlay": 0.0753
+    },
+    {
+      "team": "HOU",
+      "week": 13,
+      "pressureRateAllowed": 0.098,
+      "oppDefEpaPerPlay": 0.1037
+    },
+    {
+      "team": "JAX",
+      "week": 13,
+      "pressureRateAllowed": 0.238,
+      "oppDefEpaPerPlay": 0.0153
+    },
+    {
+      "team": "GB",
+      "week": 13,
+      "pressureRateAllowed": 0.182,
+      "oppDefEpaPerPlay": -0.0429
+    },
+    {
+      "team": "DET",
+      "week": 13,
+      "pressureRateAllowed": 0.219,
+      "oppDefEpaPerPlay": -0.2477
+    },
+    {
+      "team": "TB",
+      "week": 13,
+      "pressureRateAllowed": 0.1,
+      "oppDefEpaPerPlay": -0.0567
+    },
+    {
+      "team": "ATL",
+      "week": 13,
+      "pressureRateAllowed": 0.07,
+      "oppDefEpaPerPlay": -0.0228
+    },
+    {
+      "team": "CIN",
+      "week": 13,
+      "pressureRateAllowed": 0.308,
+      "oppDefEpaPerPlay": 0.0837
+    },
+    {
+      "team": "CHI",
+      "week": 13,
+      "pressureRateAllowed": 0.086,
+      "oppDefEpaPerPlay": -0.2516
+    },
+    {
+      "team": "MIN",
+      "week": 14,
+      "pressureRateAllowed": 0.225,
+      "oppDefEpaPerPlay": -0.2672
+    },
+    {
+      "team": "NE",
+      "week": 14,
+      "pressureRateAllowed": 0.189,
+      "oppDefEpaPerPlay": -0.1476
     }
   ],
   "defense": [
@@ -2767,14 +2767,14 @@
       "plays": 693
     },
     {
-      "team": "SEA",
-      "seasonDefEpaPerPlay": -0.0804,
+      "team": "MIN",
+      "seasonDefEpaPerPlay": -0.0808,
       "defRank": 4,
-      "plays": 703
+      "plays": 761
     },
     {
-      "team": "MIN",
-      "seasonDefEpaPerPlay": -0.0654,
+      "team": "SEA",
+      "seasonDefEpaPerPlay": -0.0804,
       "defRank": 5,
       "plays": 703
     },
@@ -2839,28 +2839,28 @@
       "plays": 733
     },
     {
+      "team": "NE",
+      "seasonDefEpaPerPlay": 0.0148,
+      "defRank": 16,
+      "plays": 789
+    },
+    {
       "team": "NYG",
       "seasonDefEpaPerPlay": 0.0149,
-      "defRank": 16,
+      "defRank": 17,
       "plays": 730
     },
     {
       "team": "WAS",
       "seasonDefEpaPerPlay": 0.0238,
-      "defRank": 17,
+      "defRank": 18,
       "plays": 764
     },
     {
       "team": "BAL",
       "seasonDefEpaPerPlay": 0.0273,
-      "defRank": 18,
-      "plays": 749
-    },
-    {
-      "team": "NE",
-      "seasonDefEpaPerPlay": 0.0291,
       "defRank": 19,
-      "plays": 725
+      "plays": 749
     },
     {
       "team": "ATL",
