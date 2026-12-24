@@ -1,0 +1,28 @@
+{
+ "throughDate": "2026-12-21",
+ "note": "Season totals before the ledger, rebuilt from the chat history (props lists, voids excluded). Ledger rows dated after this are added on top. Rows in the ledger dated on or before this are research data only (counted:false) so nothing is double counted.",
+ "nfl_since_week5": {
+  "no_coin_flips": [
+   150,
+   87
+  ],
+  "with_coin_flips": [
+   154,
+   97
+  ]
+ },
+ "nba_since_oct31": {
+  "no_coin_flips": [
+   128,
+   77
+  ],
+  "with_coin_flips": [
+   164,
+   111
+  ]
+ },
+ "nfl_spreads_totals": [
+  18,
+  11
+ ]
+}
