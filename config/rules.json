@@ -1,0 +1,20 @@
+{
+  "version": "2026-12-23.1",
+  "fee": 0.07,
+  "common": {
+    "minVolume": 30,
+    "minGames": 6,
+    "minShare": 0.55,
+    "minModel": 0.55,
+    "maxBelowPrice": 0.10,
+    "maxAbovePrice": 0.25,
+    "perGameCap": 3,
+    "skipOutDoubtful": true,
+    "skipReportPending": true
+  },
+  "probable": { "band": [0.66, 0.75], "size": 15 },
+  "ev": { "band": [0.30, 0.65], "minEv": 0.03, "size": 15 },
+  "filtered": { "minOverPrice": 0.45 },
+  "teammateOutFlag": { "minMinutes": 20, "side": "Under" },
+  "notes": "Numeric rules come from the app's own list rules (model not 10+ pts BELOW the price; EV list sets aside model 25+ pts ABOVE the price as a likely data error). volume, share, games and perGameCap are house rules. The teammate-out flag is caution, not evidence: the Nov-Dec backtest found no edge from it. See RULES_CHANGELOG.md before changing anything."
+}
