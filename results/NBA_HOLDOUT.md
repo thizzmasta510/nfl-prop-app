@@ -4,10 +4,10 @@ Holdout days: 2026-12-15 onward. Screens: price 30-65c, model gap under 25 pts, 
 
 | Group | Picks | Hit | Price | Edge | 95% interval (pts) | ROI |
 |---|---|---|---|---|---|---|
-| EV 15%+ | 20 | 65.0% | 57.4% | +7.6 pts | -16.2 to 31.4 | 7.2% |
-| EV 3-15% (comparison) | 53 | 58.5% | 59.7% | -1.2 pts | -12.2 to 9.7 | -5.8% |
+| EV 15%+ | 24 | 62.5% | 57.0% | +5.5 pts | -17.0 to 28.0 | 3.5% |
+| EV 3-15% (comparison) | 70 | 52.9% | 59.3% | -6.4 pts | -16.6 to 3.7 | -14.4% |
 
-**Not settled yet (20 of 150 picks).**
+**Not settled yet (24 of 150 picks).**
 
 Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts on roughly 70 picks (interval about +/-10), same sign in both halves.
 
