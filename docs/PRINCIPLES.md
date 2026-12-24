@@ -7,6 +7,6 @@
 5. **Lists come from code, not by hand.** `scripts/build_lists.mjs` + `config/rules.json`. A manual skip must be written into the list file as a note or it does not happen.
 6. **Log before the games.** Every pick goes into the ledger (`ledger/picks.jsonl` on the snapshots branch) with team, game, tip, price, model and rules version. Never edit a result by hand; regrade.
 7. **Verify, don't assume.** Tests run on every push (`ci.yml`). Prices are re-checked near tip; picks with a moved price get EV recomputed (`--verified`).
-8. **Known data gaps:** scheduled jobs start 3-6 hours late; ESPN injury summaries truncate; there is no NFL inactives feed. Say so on the list.
+8. **Known data gaps:** scheduled jobs start 3-6 hours late; ESPN injury summaries truncate; there is no NFL inactives feed (the role-change rule catches some of it, not all). Say so on the list.
 9. **Public repo:** never commit account details, keys, or sportsbook prices.
 10. **Same-game picks are correlated.** Max 3 per game per list; read intervals by game, not by pick.

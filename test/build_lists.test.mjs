@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { selectLists, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
+import { selectLists, roleShifts, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
 import { gradeRows, summarize, normName, makeCloseFn } from "../scripts/ledger.mjs";
 const rules = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url)));
 const base = { team: "AAA", norm: "p", player: "P", side: "Over", line: 9.5, buy: 0.70, model: 0.80, ev: 0.05, hit: { games: 20, share: 0.8 }, vol: 100, injury: null, teammatesOut: [], game: { opp: "BBB", home: true, tip: "2026-12-24T00:00:00Z" } };
@@ -76,4 +76,11 @@ for (const [d, t, a] of [["2026-12-23", "2057Z", "0.50"], ["2026-12-23", "2330Z"
 }
 const cf = makeCloseFn(T), cr = { ticker: "KX-1", side: "Over", snapshotAt: "2026-12-23T20:57:56Z", tip: "2026-12-24T00:30:00Z" };
 assert.equal(cf(cr), 0.55); assert.equal(cf({ ...cr, tip: "2026-12-23T23:00:00Z" }), null);
+// role change: line far above recent output blocks Unders only; a backup QB who took over is caught from his last 2 games
+const q = (norm, stat, strike, mid = 0.5) => ({ norm, stat, strike, mid, spread: 0.05 }), gm = (norm, stat, vs) => vs.map((v, i) => ({ norm, week: i + 1, stats: { [stat]: v } }));
+const rs = roleShifts([q("lead", "rushing_yards", 60), q("lead", "rushing_yards", 100, 0.1), q("same", "rushing_yards", 60), q("qb", "passing_yards", 200), q("faded", "receptions", 2)],
+  [...gm("lead", "rushing_yards", [55, 0, 5, 13]), ...gm("same", "rushing_yards", [50, 70, 60, 40]), ...gm("qb", "passing_yards", [211, 212, 47, 19]), ...gm("faded", "receptions", [6, 7, 5, 6])], rules.roleChange);
+assert.deepEqual([...rs.keys()].sort(), ["faded", "lead", "qb"]); assert.ok(rs.get("lead").up && !rs.get("lead").down && rs.get("faded").down);
+const rl = (side) => selectLists([R({ ticker: "rc", norm: "lead", side, roleShift: rs.get("lead") })], rules, { nowMs: now }).probable.length;
+assert.equal(rl("Under"), 0); assert.equal(rl("Over"), 1);
 console.log("build_lists + ledger tests passed");

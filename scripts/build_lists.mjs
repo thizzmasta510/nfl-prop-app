@@ -19,6 +19,35 @@ export const evAt = (est, price, fee = 0.07) => (est - price - fee * price * (1 
 // the app's blended estimate, recovered from its own EV so EV can be recomputed at a new price
 export const recoverEst = (price, ev, fee = 0.07) => price * (1 + ev) + fee * price * (1 - price);
 
+// Role-change check (NFL). Kalshi's 50/50 line for a player is compared with his own recent average this season. When the
+// line is `ratio` times higher or lower, his role has probably changed and the model is still pricing the old one.
+// `quotes`: parsed Kalshi markets; `games`: this season's player rows before the game. Returns norm -> { up, down, text }.
+export function roleShifts(quotes, games, rule) {
+  const byKey = new Map(), byNorm = new Map(), out = new Map();
+  for (const m of quotes) {
+    if (m.mid == null || m.spread > rule.maxSpread) continue;
+    const k = m.norm + "|" + m.stat, cur = byKey.get(k);
+    if (!cur || Math.abs(m.mid - 0.5) < Math.abs(cur.mid - 0.5)) byKey.set(k, m);
+  }
+  for (const g of games) { if (!byNorm.has(g.norm)) byNorm.set(g.norm, []); byNorm.get(g.norm).push(g); }
+  for (const m of byKey.values()) {
+    if (Math.abs(m.mid - 0.5) > rule.maxFromEven || rule.minGap[m.stat] == null) continue;
+    // Passing uses the last 2 games so a backup who just took over is caught; everything else uses the last 4.
+    const n = m.stat === "passing_yards" ? rule.passingGames : rule.games;
+    const v = (byNorm.get(m.norm) || []).filter((g) => g.stats?.[m.stat] != null).sort((a, b) => a.week - b.week).slice(-n).map((g) => g.stats[m.stat]);
+    if (!v.length) continue;
+    const avg = v.reduce((a, b) => a + b, 0) / v.length, line = m.strike - 0.5;
+    if (Math.abs(line - avg) < rule.minGap[m.stat]) continue;
+    const up = line >= rule.ratio * Math.max(avg, 0), down = avg >= rule.ratio * line;
+    if (!up && !down) continue;
+    const o = out.get(m.norm) || { up: false, down: false, text: "" };
+    o.up ||= up; o.down ||= down;
+    o.text ||= `${m.stat.replace("_", " ")} line ${line}, recent average ${avg.toFixed(0)}`;
+    out.set(m.norm, o);
+  }
+  return out;
+}
+
 // Pure selection step: rows in, lists out. Tested by test/build_lists.test.mjs.
 const teamsKey = (a, b) => [a, b].sort().join("-");
 const gameKeyOf = (g) => { const m = String(g || "").split(" @ "); return m.length === 2 ? teamsKey(m[0], m[1]) : ""; };
@@ -49,6 +78,8 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     if (maxHoursToTip && tip - nowMs > maxHoursToTip * 3600e3) return "too early: a later snapshot will price this game";
     if (doneGames.has(teamsKey(r.team, r.game?.opp))) return "game already logged";
     if (c.skipReportPending && r.reportPending) return "injury report pending";
+    const rc = r.roleShift;
+    if (rc && ((r.side === "Under" && rc.up) || (r.side === "Over" && rc.down))) return "role change: " + rc.text;
     const st = (r.injury?.status || "").toLowerCase();
     if (c.skipOutDoubtful && (st === "out" || st === "doubtful")) return "player " + st;
     if ((r.vol ?? 0) < c.minVolume) return "volume " + (r.vol ?? 0) + " under " + c.minVolume;
@@ -109,20 +140,25 @@ function buildNba(snap, date, { nowMs }) {
     return { rows, notes, upcoming: (doc.upcoming || []).filter((u) => u.date === date) };
   });
 }
+const RULES = JSON.parse(fs.readFileSync(rulesPath, "utf8"));
 async function buildNfl(snap, date, { nowMs }) {
   const B = await import(path.join(ROOT, "src/nfl_board.js"));
   const trend = JSON.parse(fs.readFileSync(path.join(ROOT, "trend-logs.json"), "utf8"));
   const weekly = JSON.parse(fs.readFileSync(path.join(ROOT, "weekly-stats.json"), "utf8"));
-  const rows = [];
+  const rows = [], quotes = [];
   for (const [stat, ser] of Object.entries(B.KALSHI_NFL_SERIES)) {
     const fp = `${snap}/kalshi_${ser}.json`; if (!fs.existsSync(fp)) continue;
     const raw = JSON.parse(fs.readFileSync(fp, "utf8")).markets;
     const vol = new Map(raw.map((m) => [m.ticker, Number(m.volume_fp)]));
     const mk = raw.map((m) => B.parseKalshiMarket(m, stat)).filter((m) => m && m.date === date);
+    quotes.push(...mk);
     const b = B.buildNflBoard({ markets: mk, trend, weekly, limit: 100000, nowMs, onePerPlayer: false, rankBy: "hit", band: [0.05, 0.95], minEv: -1, errorGap: 9, sortBy: "market" });
     for (const r of b.rows || b.picks || []) rows.push({ ...r, market: stat, vol: vol.get(r.ticker) ?? 0 });
   }
   const sched = (trend.schedule || []).filter((g) => g.date === date);
+  const season = Math.max(...trend.players.map((p) => p.season)), week = sched[0]?.week ?? Infinity;
+  const shifts = roleShifts(quotes, trend.players.filter((p) => p.season === season && p.week < week), RULES.roleChange);
+  for (const r of rows) r.roleShift = shifts.get(r.norm) || null;
   return { rows, upcoming: sched, notes: ["NFL injuries are NOT checked by this list. Check inactives before buying."] };
 }
 
@@ -143,7 +179,7 @@ export function toMarkdown(rows, { sport, date }, notes = []) {
   for (const [t, list] of [["Probable (66-75c)", "probable"], ["+EV (30-65c)", "ev"]]) {
     const rs = rows.filter((r) => r.list === list).sort((a, b) => (a.flag ? 1 : 0) - (b.flag ? 1 : 0) || b.model - a.model);
     L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|");
-    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${String(r.market).replace("_", " ")} | ${r.team} | ${r.game} | ${fmtTipET(r.tip)} | ${Math.round(r.ask * 100)}c | ${americanOdds(r.ask)} | ${Math.round(r.model * 100)}% | ${(r.ev * 100).toFixed(1)}% | ${[r.flag, r.filtered === false ? "dropped by the filtered list" : ""].filter(Boolean).join("; ")} |`));
+    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${String(r.market).replace("_", " ")} | ${r.team} | ${r.game} | ${fmtTipET(r.tip)} | ${Math.round(r.ask * 100)}c | ${americanOdds(r.ask)} | ${Math.round(r.model * 100)}% | ${(r.ev * 100).toFixed(1)}% | ${[r.flag, r.roleChange ? "ROLE CHANGED: " + r.roleChange : "", r.filtered === false ? "dropped by the filtered list" : ""].filter(Boolean).join("; ")} |`));
     L.push("");
   }
   return L.join("\n") + "\n";
@@ -164,8 +200,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const built = await (sport === "NBA" ? buildNba : buildNfl)(snap, date, { nowMs });
   const sel = selectLists(built.rows, rules, { nowMs, verified, logged: today(have), maxHoursToTip: process.argv.includes("--window") ? rules.common.maxHoursToTip : null });
   const meta = { sport, date, snapshot: man.takenAt.slice(11, 16).replace(":", "") + "Z", snapshotAt: man.takenAt, rulesVersion: rules.version };
+  const skipped = new Map(); for (const d of sel.dropped) if (d.reason.startsWith("role change")) skipped.set(d.player, d.reason.slice(13));
+  if (skipped.size) (built.notes ||= []).push("Skipped because the role looks changed: " + [...skipped].map(([p, t]) => `${p} (${t})`).join("; "));
   const ids = new Set(have.map((r) => r.id)), nu = toLedgerRows(sel, meta).filter((r) => !ids.has(r.id));
-  const why = {}; for (const d of sel.dropped) { const k = d.reason.replace(/^volume .*/, "volume too low").replace(/^Under with.*/, "Under with key teammate out"); why[k] = (why[k] || 0) + 1; }
+  const why = {}; for (const d of sel.dropped) { const k = d.reason.replace(/^volume .*/, "volume too low").replace(/^Under with.*/, "Under with key teammate out").replace(/^role change.*/, "role change"); why[k] = (why[k] || 0) + 1; }
   console.log(`${sport} ${date}: games ${built.upcoming.length}, rungs ${built.rows.length}, new picks ${sel.probable.length} probable + ${sel.ev.length} +EV, already logged ${today(have).length}`);
   console.log("dropped:", JSON.stringify(why));
   if (lp && nu.length) writeLedger(lp, have.concat(nu));

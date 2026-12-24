@@ -12,6 +12,7 @@ Every rule needs a line here: what it is, why, and what the test said. Rules fre
 | 2026-12-23 | 2026-12-23.1 | Max 3 picks per game per list | Same-game stacking (BKN, MIA) makes a 15-pick list far fewer independent bets | new, untested on results |
 | 2026-12-23 | 2026-12-23.2 | Receiving yards get a hit share from the season log | Bug fix: the NFL board gives them no hit block, so every one was dropped as "under 6 games". Not backtested as a list | new |
 | 2026-12-23 | 2026-12-23.2 | Each game logged once; automatic runs only log games within 9h of start | Process rule, no effect on which bets qualify | new |
+| 2026-12-24 | 2026-12-24.1 | NFL role change: skip Unders when the 50/50 line is 2x+ the player's recent average, and Overs when it is half or less (last 4 games; last 2 for passing yards) | Replay of Nov 19 - Dec 21 snapshots. Probable picks it removes: 12-12 at 70.5c (model said 83%). Probable picks kept: 209-94, 69.0% at 71.2c. +EV picks it removes went 12-10 at 49.9c, so there is no support on that list; applied there because the model is pricing an old role. Ratio 2 was picked after looking at 1.5, 1.75 and 2, and the passing window was added for backup QBs, so expect less going forward. Some replay snapshots were taken after early games began | new |
 | 2026-12-15 | holdout | EV 15%+ group, price 30-65c, gap under 25, share 55%+, model 55%+ | Pre-registered. Settles at 150 picks, success = 95% interval (clustered by game) for hit minus price above 0 | running, frozen |
 
 ## Mistakes found and fixed

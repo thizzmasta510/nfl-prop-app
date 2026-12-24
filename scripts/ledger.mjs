@@ -135,6 +135,8 @@ export function report(rows, baseline, closeFn, holdoutMd) {
   L.push("| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|");
   L.push(line("+EV clean", summarize(props.filter((r) => r.list === "ev" && !r.flag))), line("+EV flagged", summarize(props.filter((r) => r.list === "ev" && r.flag))),
     line("+EV all", summarize(props.filter((r) => r.list === "ev"))), line("+EV filtered", summarize(props.filter((r) => r.list === "ev" && !(r.side === "Over" && r.ask < 0.45)))));
+  const rc = props.filter((r) => r.roleChange);
+  if (rc.length) L.push("", "### Picks marked \"role changed\" (still counted in the record)", "", "| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|", line("Role changed", summarize(rc)));
   // The holdout is graded by scripts/grade_nba.mjs on every board candidate, with EV from the raw model. Ledger "ev" is the
   // blended EV, so it cannot be used here. Copy the official result instead of recomputing it.
   L.push("", holdoutMd ? holdoutMd.trim() : "## Holdout\n\nSee results/NBA_HOLDOUT.md on the snapshots branch.");
