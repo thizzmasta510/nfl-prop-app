@@ -3,7 +3,9 @@ name: Daily price snapshot
 # It does not touch main, the Worker or any picks. Needs the repository secret SGO_KEY (optional: Kalshi alone works).
 on:
   schedule:
-    - cron: "0 16 * * *"
+    - cron: "0 16 * * *"      # main run (usually starts 3-6 hours late)
+    - cron: "23 11 * * *"     # early run, so 1 PM ET NFL and holiday games are priced before they start
+    - cron: "23 20 * * *"     # late run, closer to evening tips
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -27,7 +29,8 @@ jobs:
           git checkout ${{ github.sha }} -- snapshot/snapshot.mjs
       - name: Take the snapshot
         env:
-          SGO_KEY: ${{ secrets.SGO_KEY }}
+          # SportsGameOdds has a monthly limit, so only the main and manual runs use it. Kalshi is free.
+          SGO_KEY: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 16 * * *') && secrets.SGO_KEY || '' }}
         run: node snapshot/snapshot.mjs --leagues NBA,NFL --out snapshots
       - name: Keep the sportsbook prices private (workflow artifact, not the public branch)
         uses: actions/upload-artifact@v4
@@ -43,4 +46,5 @@ jobs:
           git config user.email "price-snapshot@users.noreply.github.com"
           git add snapshots snapshot
           git commit -m "snapshot $(date -u +%F)" || exit 0
+          git pull --rebase origin snapshots
           git push origin snapshots

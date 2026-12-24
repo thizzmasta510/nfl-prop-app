@@ -1,6 +1,6 @@
 name: Build pick lists
-# Runs by itself after every "Daily price snapshot", building today's NBA and NFL lists (Eastern date) from the newest snapshot
-# and logging every pick to the ledger BEFORE the games. Manual run: leave everything blank for today, or fill in sport/date.
+# Runs after every "Daily price snapshot": builds today's (Eastern) NBA and NFL lists and logs the picks before the games.
+# Automatic runs only log games starting within 9 hours; each game is logged once. A manual run takes every game not started yet.
 on:
   workflow_run:
     workflows: ["Daily price snapshot"]
@@ -9,11 +9,10 @@ on:
     inputs:
       sport: { description: "NBA or NFL (blank = both)", default: "" }
       date: { description: "Game date YYYY-MM-DD (blank = today, Eastern)", default: "" }
-      snapshot: { description: "Snapshot time like 2057Z (blank = latest)", default: "" }
 permissions:
   contents: write
 concurrency:
-  group: snapshots-branch
+  group: ledger-file
   cancel-in-progress: false
 jobs:
   build:
@@ -21,29 +20,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/checkout@v4
         with: { ref: snapshots, path: _snap, fetch-depth: 1 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Build
+        id: build
         env:
           IN_SPORT: ${{ inputs.sport }}
           IN_DATE: ${{ inputs.date }}
-          IN_SNAP: ${{ inputs.snapshot }}
+          WINDOW: ${{ github.event_name == 'workflow_run' && '--window' || '' }}
         run: |
           mkdir -p _snap/ledger; [ -f _snap/ledger/picks.jsonl ] || cp ledger/seed/picks.jsonl _snap/ledger/picks.jsonl
-          DATE="$IN_DATE"; [ -n "$DATE" ] || DATE=$(TZ=America/New_York date +%F)
-          SPORTS="$IN_SPORT"; [ -n "$SPORTS" ] || SPORTS="NBA NFL"
-          DAY=$DATE; [ -d _snap/snapshots/$DAY ] || DAY=$(ls _snap/snapshots | sort | tail -1)
-          S="$IN_SNAP"; [ -n "$S" ] || S=$(ls _snap/snapshots/$DAY | sort | tail -1)
-          echo "game date $DATE, snapshot $DAY/$S" | tee -a $GITHUB_STEP_SUMMARY
-          for SP in $SPORTS; do
-            node scripts/build_lists.mjs --sport $SP --date $DATE --snap _snap/snapshots/$DAY/$S --out _snap/lists --ledger _snap/ledger/picks.jsonl \
-              && cat _snap/lists/${SP}_${DATE}.md >> $GITHUB_STEP_SUMMARY \
-              || echo "$SP build failed (no games or missing data)" | tee -a $GITHUB_STEP_SUMMARY
+          DATE="${IN_DATE:-$(TZ=America/New_York date +%F)}"
+          SNAP=$(ls -d _snap/snapshots/*/*Z | sort | tail -1)
+          echo "Game date $DATE, prices from ${SNAP#_snap/snapshots/}" | tee -a $GITHUB_STEP_SUMMARY
+          FAIL=0
+          for SP in ${IN_SPORT:-NBA NFL}; do
+            if node scripts/build_lists.mjs --sport "$SP" --date "$DATE" --snap "$SNAP" $WINDOW --out _snap/lists --ledger _snap/ledger/picks.jsonl > out.txt 2>&1; then
+              cat out.txt; echo >> $GITHUB_STEP_SUMMARY
+              [ -f "_snap/lists/${SP}_${DATE}.md" ] && cat "_snap/lists/${SP}_${DATE}.md" >> $GITHUB_STEP_SUMMARY || echo "$SP: no picks today" >> $GITHUB_STEP_SUMMARY
+            else
+              cat out.txt; echo "$SP FAILED: $(tail -3 out.txt)" >> $GITHUB_STEP_SUMMARY; FAIL=1
+            fi
           done
+          echo "fail=$FAIL" >> $GITHUB_OUTPUT
       - name: Save
         run: |
           cd _snap; git config user.name "lists"; git config user.email "lists@users.noreply.github.com"
-          git add lists ledger; git commit -m "lists $(TZ=America/New_York date +%F)" || exit 0
+          mkdir -p lists; git add lists ledger
+          git diff --cached --quiet && exit 0
+          git commit -m "lists $(TZ=America/New_York date +%F)"
+          git pull --rebase origin snapshots
           git push origin snapshots
+      - name: Show red if a sport failed
+        if: ${{ steps.build.outputs.fail == '1' }}
+        run: exit 1

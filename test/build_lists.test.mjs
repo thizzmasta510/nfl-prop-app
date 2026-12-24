@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { selectLists, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
+import { gradeRows, summarize, normName, makeCloseFn } from "../scripts/ledger.mjs";
+const rules = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url)));
+const base = { team: "AAA", norm: "p", player: "P", side: "Over", line: 9.5, buy: 0.70, model: 0.80, ev: 0.05, hit: { games: 20, share: 0.8 }, vol: 100, injury: null, teammatesOut: [], game: { opp: "BBB", home: true, tip: "2026-12-24T00:00:00Z" } };
+const R = (o) => ({ ...base, ticker: "T" + Math.random(), ...o });
+const now = Date.parse("2026-12-23T20:00:00Z");
+
+// odds
+assert.equal(americanOdds(0.75), "-300"); assert.equal(americanOdds(0.40), "+150");
+// EV recompute round trip
+const est = recoverEst(0.50, 0.10); assert.ok(Math.abs(evAt(est, 0.50) - 0.10) < 1e-9);
+assert.ok(evAt(est, 0.60) < 0.10);
+// rules: model 10+ below price is dropped; model slightly below price is kept (one-sided rule)
+let s = selectLists([R({ ticker: "a", norm: "a", buy: 0.72, model: 0.60 }), R({ ticker: "b", norm: "b", buy: 0.72, model: 0.65 })], rules, { nowMs: now });
+assert.deepEqual(s.probable.map((r) => r.ticker), ["b"]);
+// +EV: gap of 25+ is set aside
+s = selectLists([R({ ticker: "c", norm: "c", buy: 0.40, model: 0.70, ev: 0.20 }), R({ ticker: "d", norm: "d", buy: 0.40, model: 0.60, ev: 0.20 })], rules, { nowMs: now });
+assert.deepEqual(s.ev.map((r) => r.ticker), ["d"]);
+// volume, started game, pending report, out
+s = selectLists([R({ ticker: "v", norm: "v", vol: 10 }), R({ ticker: "g", norm: "g", game: { opp: "B", home: true, tip: "2026-12-23T19:00:00Z" } }), R({ ticker: "r", norm: "r", reportPending: true }), R({ ticker: "o", norm: "o", injury: { status: "Out" } })], rules, { nowMs: now });
+assert.equal(s.probable.length, 0); assert.equal(s.dropped.length, 4);
+// best rung per player, per-game cap of 3
+const many = ["a", "b", "c", "d", "e"].map((n, i) => R({ ticker: n, norm: n, player: n, model: 0.9 - i * 0.01 }));
+s = selectLists([...many, R({ ticker: "a2", norm: "a", model: 0.7 })], rules, { nowMs: now });
+assert.deepEqual(s.probable.map((r) => r.ticker), ["a", "b", "c"]);
+// flagged Unders (20+ min teammate out) go after clean ones in +EV, are dropped from probable
+const fl = R({ ticker: "f", norm: "f", side: "Under", buy: 0.5, model: 0.6, ev: 0.30, teammatesOut: [{ name: "X", minutes: 30 }], game: { opp: "ZZ", home: true, tip: "2026-12-24T00:00:00Z" } });
+const cl = R({ ticker: "k", norm: "k", buy: 0.5, model: 0.6, ev: 0.05, game: { opp: "ZZ", home: true, tip: "2026-12-24T00:00:00Z" } });
+s = selectLists([fl, cl], rules, { nowMs: now }); assert.deepEqual(s.ev.map((r) => r.ticker), ["k", "f"]);
+// verified price overrides snapshot price and EV falls
+s = selectLists([R({ ticker: "x", norm: "x", buy: 0.50, model: 0.70, ev: 0.10 })], rules, { nowMs: now, verified: { x: 0.52 } });
+assert.equal(s.ev[0].buy, 0.52); assert.ok(s.ev[0].ev < 0.10 && s.ev[0].verified);
+// a price that moves EV under 3% drops the pick
+s = selectLists([R({ ticker: "x", norm: "x", buy: 0.50, model: 0.70, ev: 0.10 })], rules, { nowMs: now, verified: { x: 0.60 } });
+assert.equal(s.ev.length, 0);
+
+// grading
+assert.equal(normName("Jaren Jackson Jr."), normName("Jaren Jackson")); assert.equal(normName("Luka Dončić"), "luka doncic");
+const rows = [
+  { id: "1", type: "prop", sport: "NBA", date: "2026-12-23", player: "A B", team: "X", market: "points", side: "Over", line: 9.5, result: null },
+  { id: "2", type: "prop", sport: "NBA", date: "2026-12-23", player: "C D", team: "X", market: "points", side: "Under", line: 9.5, result: null },
+  { id: "3", type: "prop", sport: "NBA", date: "2026-12-23", player: "E F", team: "X", market: "points", side: "Over", line: 9.5, result: null },
+  { id: "4", type: "spread", sport: "NFL", date: "2026-12-20", away: "JAC", home: "HOU", spreadTeam: "JAC", line: 10.5, result: null },
+  { id: "5", type: "total", sport: "NFL", date: "2026-12-20", away: "JAC", home: "HOU", side: "Over", line: 40.5, result: null },
+];
+const nba = { latestGameDate: "2026-12-23", players: [
+  { name: "A B", team: "X", date: "2026-12-23", stats: { points: 10 } }, { name: "C D", team: "X", date: "2026-12-23", stats: { points: 12 } }, { name: "G H", team: "X", date: "2026-12-23", stats: { points: 3 } }] };
+const games = [{ away_team: "JAX", home_team: "HOU", gameday: "2026-12-20", away_score: "20", home_score: "27" }];
+gradeRows(rows, { nba, games, nowMs: Date.parse("2026-12-25T00:00:00Z") });
+assert.deepEqual(rows.slice(0, 3).map((r) => r.result), ["W", "L", "void"]);
+assert.equal(rows[3].result, "W");   // JAC +10.5, lost by 7
+assert.equal(rows[4].result, "W");   // total 47 over 40.5
+// summary
+const sm = summarize([{ result: "W", ask: 0.5, date: "d1", game: "g1" }, { result: "L", ask: 0.5, date: "d2", game: "g2" }]);
+assert.equal(sm.n, 2); assert.equal(sm.edge, 0);
+
+// receiving yards: no hit block, share comes from the log
+const recv = { ticker: "rv", norm: "rv", line: 50.5, hit: null, log: [60, 70, 55, 80, 20, 90], buy: 0.70 };
+assert.equal(selectLists([R(recv)], rules, { nowMs: now }).probable.length, 1);
+assert.equal(selectLists([R({ ...recv, log: [10, 20, 55, 80, 20, 90, 1] })], rules, { nowMs: now }).probable.length, 0);
+// each game is logged once, and a logged list uses up its slots
+const logged = [{ list: "probable", game: "BBB @ AAA" }];
+assert.equal(selectLists([R({ ticker: "z", norm: "z" })], rules, { nowMs: now, logged }).probable.length, 0);
+const full = Array.from({ length: 15 }, () => ({ list: "probable", game: "CCC @ DDD" }));
+assert.equal(selectLists([R({ ticker: "z", norm: "z" })], rules, { nowMs: now, logged: full }).probable.length, 0);
+// window: a game 10h away waits for a later snapshot in automatic runs
+assert.equal(selectLists([R({ ticker: "z", norm: "z" })], rules, { nowMs: Date.parse("2026-12-23T14:00:00Z"), maxHoursToTip: 9 }).probable.length, 0);
+// NFL rows carry kickoff, not tip
+assert.equal(selectLists([R({ ticker: "n", norm: "n", game: { opp: "B", home: true, kickoff: "2026-12-23T19:00:00Z" } })], rules, { nowMs: now }).probable.length, 0);
+// closing price: never the list's own snapshot, never one after the start
+const T = fs.mkdtempSync("/tmp/clv-");
+for (const [d, t, a] of [["2026-12-23", "2057Z", "0.50"], ["2026-12-23", "2330Z", "0.55"], ["2026-12-24", "0100Z", "0.90"]]) {
+  fs.mkdirSync(`${T}/${d}/${t}`, { recursive: true }); fs.writeFileSync(`${T}/${d}/${t}/kalshi_KX.json`, JSON.stringify({ markets: [{ ticker: "KX-1", yes_ask_dollars: a, no_ask_dollars: "0.4" }] }));
+}
+const cf = makeCloseFn(T), cr = { ticker: "KX-1", side: "Over", snapshotAt: "2026-12-23T20:57:56Z", tip: "2026-12-24T00:30:00Z" };
+assert.equal(cf(cr), 0.55); assert.equal(cf({ ...cr, tip: "2026-12-23T23:00:00Z" }), null);
+console.log("build_lists + ledger tests passed");

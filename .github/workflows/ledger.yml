@@ -1,20 +1,22 @@
 name: Grade ledger and report
-# Daily, after the NBA stats job (14:10 UTC). Grades every pending pick in the ledger and writes the report.
-# The ledger lives on the "snapshots" branch (ledger/picks.jsonl). First run seeds it from ledger/seed/ on main.
+# Grades every pending pick and rewrites ledger/REPORT.md on the "snapshots" branch.
+# Runs as soon as new NBA or NFL stats land (GitHub starts timed jobs hours late, so a fixed time could run before the stats).
 on:
-  schedule:
-    - cron: "55 14 * * *"
+  workflow_run:
+    workflows: ["Compute NBA trend logs", "Compute weekly NFL stats"]
+    types: [completed]
   workflow_dispatch: {}
 permissions:
   contents: write
 concurrency:
-  group: snapshots-branch
+  group: ledger-file
   cancel-in-progress: false
 jobs:
   ledger:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/checkout@v4
         with: { ref: snapshots, path: _snap, fetch-depth: 1 }
       - uses: actions/setup-node@v4
@@ -29,11 +31,15 @@ jobs:
       - name: Grade
         run: node scripts/ledger.mjs grade --ledger _snap/ledger/picks.jsonl --nba nba-trend-logs.json --nfl trend-logs.json --games games.csv
       - name: Report
-        run: node scripts/ledger.mjs report --ledger _snap/ledger/picks.jsonl --baseline _snap/ledger/baseline.json --snap _snap/snapshots --out _snap/ledger/REPORT.md
+        run: |
+          node scripts/ledger.mjs report --ledger _snap/ledger/picks.jsonl --baseline _snap/ledger/baseline.json --snap _snap/snapshots --holdout _snap/results/NBA_HOLDOUT.md --out _snap/ledger/REPORT.md
+          cat _snap/ledger/REPORT.md >> $GITHUB_STEP_SUMMARY
       - name: Save to the snapshots branch
         run: |
           cd _snap
           git config user.name "ledger"; git config user.email "ledger@users.noreply.github.com"
           git add ledger
-          git commit -m "ledger $(date -u +%F)" || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "ledger $(date -u +%F)"
+          git pull --rebase origin snapshots
           git push origin snapshots

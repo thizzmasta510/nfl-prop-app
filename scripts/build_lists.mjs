@@ -1,9 +1,12 @@
-// Build the daily pick lists from a saved Kalshi snapshot using config/rules.json.
+// Build the daily pick lists from a saved Kalshi snapshot using config/rules.json, and log them to the ledger.
 //   node scripts/build_lists.mjs --sport NBA --date 2026-12-23 --snap <dir with manifest.json + kalshi_*.json> --out lists
-//        [--verified verified.json]   (optional live prices: { "<ticker>": 0.57, ... }; EV is recomputed, picks with no price kept at snapshot price and marked unverified)
-//        [--ledger ledger/picks.jsonl] (append the rows)
-// Writes lists/<sport>_<date>.json (all rows), lists/<sport>_<date>.md (readable), and ledger rows (jsonl).
-// Every rung is read (onePerPlayer:false); the best rung per player per list is chosen here, by rule, not by the board.
+//        [--ledger ledger/picks.jsonl]  append the picks. A game that already has a logged pick is never logged twice, and
+//                                       the list size and per-game cap count what is already logged that day.
+//        [--window]                     only games starting within maxHoursToTip (used by the automatic runs)
+//        [--now ISO]                    pretend it is this time (replays only). Default: the real time, so started games are dropped.
+//        [--verified verified.json]     live prices { "<ticker>": 0.57 }; EV is recomputed
+// Every rung is read (onePerPlayer:false); the best rung per player per list is chosen here. The board's own onePerPlayer
+// keeps only the highest-priced rung, which hides good rungs inside the band.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +20,11 @@ export const evAt = (est, price, fee = 0.07) => (est - price - fee * price * (1 
 export const recoverEst = (price, ev, fee = 0.07) => price * (1 + ev) + fee * price * (1 - price);
 
 // Pure selection step: rows in, lists out. Tested by test/build_lists.test.mjs.
-export function selectLists(rows, rules, { nowMs, verified = {} } = {}) {
+const teamsKey = (a, b) => [a, b].sort().join("-");
+const gameKeyOf = (g) => { const m = String(g || "").split(" @ "); return m.length === 2 ? teamsKey(m[0], m[1]) : ""; };
+const tipOf = (r) => r.game?.tip ?? r.game?.kickoff ?? null;
+export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], maxHoursToTip = null } = {}) {
+  const doneGames = new Set(logged.map((r) => gameKeyOf(r.game)));
   const c = rules.common, fee = rules.fee;
   const out = { probable: [], ev: [], dropped: [] };
   const live = rows.map((r) => {
@@ -25,7 +32,10 @@ export function selectLists(rows, rules, { nowMs, verified = {} } = {}) {
     const buy = v ?? r.buy;
     const model = r.model;
     const ev = v != null ? evAt(recoverEst(r.buy, r.ev, fee), v, fee) : r.ev;
-    return { ...r, buy, ev, verified: v != null, snapBuy: r.buy };
+    // Receiving yards carry no "hit" block from the NFL board; use the season log (same meaning: share of games on this side).
+    let hit = r.hit;
+    if (!hit && Array.isArray(r.log) && r.log.length) hit = { games: r.log.length, share: r.log.filter((x) => (r.side === "Over" ? x > r.line : x < r.line)).length / r.log.length };
+    return { ...r, hit, buy, ev, evRaw: evAt(model, buy, fee), verified: v != null, snapBuy: r.buy };
   });
   const why = (r, reason) => out.dropped.push({ player: r.player, ticker: r.ticker, side: r.side, line: r.line, buy: r.buy, reason });
   const flagOf = (r) => {
@@ -33,14 +43,17 @@ export function selectLists(rows, rules, { nowMs, verified = {} } = {}) {
     return r.side === rules.teammateOutFlag.side && big.length ? "Under with key teammate out: " + big.map((t) => t.name).join(", ") : "";
   };
   const common = (r, lst) => {
-    const tipIso = r.game?.tip ?? r.game?.kickoff;
-    if (tipIso && Date.parse(tipIso) <= nowMs) return "game started";
+    const tip = Date.parse(tipOf(r) || "");
+    if (!Number.isFinite(tip)) return "no start time";
+    if (tip <= nowMs) return "game started";
+    if (maxHoursToTip && tip - nowMs > maxHoursToTip * 3600e3) return "too early: a later snapshot will price this game";
+    if (doneGames.has(teamsKey(r.team, r.game?.opp))) return "game already logged";
     if (c.skipReportPending && r.reportPending) return "injury report pending";
     const st = (r.injury?.status || "").toLowerCase();
     if (c.skipOutDoubtful && (st === "out" || st === "doubtful")) return "player " + st;
     if ((r.vol ?? 0) < c.minVolume) return "volume " + (r.vol ?? 0) + " under " + c.minVolume;
     if ((r.hit?.games ?? 0) < c.minGames) return "under " + c.minGames + " games";
-    if ((r.hit?.share ?? 0) < c.minShare) return "last-10 hit share under " + c.minShare;
+    if ((r.hit?.share ?? 0) < c.minShare) return "hit share under " + c.minShare;
     if (r.model < c.minModel) return "model under " + c.minModel;
     if (r.model < r.buy - c.maxBelowPrice) return "model 10+ pts below price";
     if (lst === "ev" && r.model - r.buy >= c.maxAbovePrice) return "model 25+ pts above price (likely data error)";
@@ -64,7 +77,7 @@ export function selectLists(rows, rules, { nowMs, verified = {} } = {}) {
       if (n >= c.perGameCap) { why(r, "per-game cap " + c.perGameCap); continue; }
       perGame.set(g, n + 1); keep.push(r);
     }
-    return keep.slice(0, rules[name].size);
+    return keep.slice(0, Math.max(0, rules[name].size - logged.filter((r) => r.list === name).length));
   };
   const pb = rules.probable.band, eb = rules.ev.band;
   out.probable = pickList("probable", (r) => r.buy >= pb[0] - 1e-9 && r.buy <= pb[1] + 1e-9, (r) => r.model);
@@ -89,7 +102,11 @@ function buildNba(snap, date, { nowMs }) {
       const b = B.buildNbaBoard({ markets: mk, doc, ctx, season, band: [0.05, 0.95], limit: 100000, injuries: inj, nowMs, dnpRule: "no", rankBy: "hit", onePerPlayer: false, sortBy: "market" });
       for (const r of b.rows || b.picks || []) rows.push({ ...r, market: stat, vol: vol.get(r.ticker) ?? 0 });
     }
-    return { rows, upcoming: (doc.upcoming || []).filter((u) => u.date === date) };
+    const notes = [];
+    if (!inj) notes.push("WARNING: no NBA injury report was loaded, so nobody was screened for injury.");
+    else if (inj.meta.stale) notes.push(`WARNING: the injury report is ${inj.meta.ageHours}h old.`);
+    if (inj && inj.notSubmitted.size) notes.push(`Teams with no injury report yet (their players are skipped): ${[...inj.notSubmitted].join(", ")}`);
+    return { rows, notes, upcoming: (doc.upcoming || []).filter((u) => u.date === date) };
   });
 }
 async function buildNfl(snap, date, { nowMs }) {
@@ -105,30 +122,31 @@ async function buildNfl(snap, date, { nowMs }) {
     const b = B.buildNflBoard({ markets: mk, trend, weekly, limit: 100000, nowMs, onePerPlayer: false, rankBy: "hit", band: [0.05, 0.95], minEv: -1, errorGap: 9, sortBy: "market" });
     for (const r of b.rows || b.picks || []) rows.push({ ...r, market: stat, vol: vol.get(r.ticker) ?? 0 });
   }
-  const sched = (trend.schedule || []).filter((g) => (g.kickoff || "").slice(0, 10) === date || g.date === date);
-  return { rows, upcoming: sched };
+  const sched = (trend.schedule || []).filter((g) => g.date === date);
+  return { rows, upcoming: sched, notes: ["NFL injuries are NOT checked by this list. Check inactives before buying."] };
 }
 
 const fmtTipET = (iso) => { if (!iso) return ""; return new Date(iso).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
-export function toLedgerRows(sel, { sport, date, snapshot, rulesVersion }) {
+export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVersion }) {
   const mk = (r, list) => ({
     id: `${date}|${sport}|${list}|${r.ticker}`, date, sport, type: "prop", list, player: r.player, team: r.team,
-    game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: r.game?.tip ?? r.game?.kickoff ?? null,
-    market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), ev: +r.ev.toFixed(4), ticker: r.ticker,
+    game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: tipOf(r),
+    market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), ev: +r.ev.toFixed(4), evRaw: +r.evRaw.toFixed(4), ticker: r.ticker,
     week: r.week ?? null, flag: r.flag || "", counted: true, result: null, value: null, filtered: list === "ev" ? r.filtered : null,
-    snapshot, rulesVersion, verified: !!r.verified,
+    snapshot, snapshotAt, rulesVersion, verified: !!r.verified,
   });
   return [...sel.probable.map((r) => mk(r, "probable")), ...sel.ev.map((r) => mk(r, "ev"))];
 }
-export function toMarkdown(sel, { sport, date, snapshot, rulesVersion }) {
-  const L = [`# ${sport} lists ${date}`, "", `Snapshot ${snapshot}Z, rules ${rulesVersion}. Odds are American, fee ignored. Team and game on every pick.`, ""];
-  const tbl = (t, rs) => {
-    L.push(`## ${t} (${rs.length})`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|");
-    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${r.market} | ${r.team} | ${r.game ? (r.game.home ? r.game.opp + " @ " + r.team : r.team + " @ " + r.game.opp) : ""} | ${fmtTipET(r.game?.tip ?? r.game?.kickoff)} | ${(r.buy * 100).toFixed(0)}c | ${americanOdds(r.buy)} | ${(r.model * 100).toFixed(0)}% | ${(r.ev * 100).toFixed(0)}% | ${r.flag || ""}${r.verified ? "" : " "}${r.filtered === false ? "unfiltered only" : ""} |`));
+// Readable list for the whole day, from ledger rows (so it always equals what is on record).
+export function toMarkdown(rows, { sport, date }, notes = []) {
+  const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Ordered by hit chance; flagged picks last.", "", ...notes.map((n) => `- ${n}`), ""];
+  for (const [t, list] of [["Probable (66-75c)", "probable"], ["+EV (30-65c)", "ev"]]) {
+    const rs = rows.filter((r) => r.list === list).sort((a, b) => (a.flag ? 1 : 0) - (b.flag ? 1 : 0) || b.model - a.model);
+    L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|");
+    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${String(r.market).replace("_", " ")} | ${r.team} | ${r.game} | ${fmtTipET(r.tip)} | ${Math.round(r.ask * 100)}c | ${americanOdds(r.ask)} | ${Math.round(r.model * 100)}% | ${(r.ev * 100).toFixed(1)}% | ${[r.flag, r.filtered === false ? "dropped by the filtered list" : ""].filter(Boolean).join("; ")} |`));
     L.push("");
-  };
-  tbl("Probable (66-75c)", sel.probable); tbl("+EV (30-65c)", sel.ev);
-  return L.join("\n");
+  }
+  return L.join("\n") + "\n";
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -136,18 +154,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!date || !snap) { console.error("need --date and --snap"); process.exit(1); }
   const rules = JSON.parse(fs.readFileSync(rulesPath, "utf8"));
   const man = JSON.parse(fs.readFileSync(path.join(snap, "manifest.json"), "utf8"));
-  const nowMs = arg("now") ? Date.parse(arg("now")) : Date.parse(man.takenAt);
+  const nowMs = arg("now") ? Date.parse(arg("now")) : Date.now();
+  const ageH = (nowMs - Date.parse(man.takenAt)) / 3600e3;
+  if (ageH > rules.common.maxSnapshotAgeHours) { console.error(`snapshot is ${ageH.toFixed(1)}h old (limit ${rules.common.maxSnapshotAgeHours}h). Run "Daily price snapshot" first.`); process.exit(1); }
   const verified = arg("verified") ? JSON.parse(fs.readFileSync(arg("verified"), "utf8")) : {};
+  const { readLedger, writeLedger } = await import("./ledger.mjs");
+  const lp = arg("ledger"), have = lp ? readLedger(lp) : [];
+  const today = (rs) => rs.filter((r) => r.date === date && r.sport === sport && r.type === "prop");
   const built = await (sport === "NBA" ? buildNba : buildNfl)(snap, date, { nowMs });
-  const sel = selectLists(built.rows, rules, { nowMs, verified });
-  const meta = { sport, date, snapshot: man.takenAt.slice(11, 16).replace(":", ""), rulesVersion: rules.version };
-  fs.mkdirSync(outDir, { recursive: true });
-  const base = path.join(outDir, `${sport}_${date}`);
-  fs.writeFileSync(base + ".json", JSON.stringify({ meta, probable: sel.probable, ev: sel.ev, dropped: sel.dropped }, null, 1));
-  fs.writeFileSync(base + ".md", toMarkdown(sel, meta));
-  const lr = toLedgerRows(sel, meta);
-  fs.writeFileSync(base + ".ledger.jsonl", lr.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  console.log(`rungs ${built.rows.length}; probable ${sel.probable.length}; ev ${sel.ev.length}; dropped by rule ${sel.dropped.length}; games on slate ${built.upcoming.length}`);
-  const lp = arg("ledger");
-  if (lp) { const { readLedger, writeLedger } = await import("./ledger.mjs"); const have = readLedger(lp), ids = new Set(have.map((r) => r.id)); const nu = lr.filter((r) => !ids.has(r.id)); writeLedger(lp, have.concat(nu)); console.log(`ledger +${nu.length}`); }
+  const sel = selectLists(built.rows, rules, { nowMs, verified, logged: today(have), maxHoursToTip: process.argv.includes("--window") ? rules.common.maxHoursToTip : null });
+  const meta = { sport, date, snapshot: man.takenAt.slice(11, 16).replace(":", "") + "Z", snapshotAt: man.takenAt, rulesVersion: rules.version };
+  const ids = new Set(have.map((r) => r.id)), nu = toLedgerRows(sel, meta).filter((r) => !ids.has(r.id));
+  const why = {}; for (const d of sel.dropped) { const k = d.reason.replace(/^volume .*/, "volume too low").replace(/^Under with.*/, "Under with key teammate out"); why[k] = (why[k] || 0) + 1; }
+  console.log(`${sport} ${date}: games ${built.upcoming.length}, rungs ${built.rows.length}, new picks ${sel.probable.length} probable + ${sel.ev.length} +EV, already logged ${today(have).length}`);
+  console.log("dropped:", JSON.stringify(why));
+  if (lp && nu.length) writeLedger(lp, have.concat(nu));
+  const all = today(have.concat(nu));
+  if (all.length) {
+    fs.mkdirSync(outDir, { recursive: true });
+    const base = path.join(outDir, `${sport}_${date}`);
+    fs.writeFileSync(base + ".json", JSON.stringify(all, null, 1));
+    fs.writeFileSync(base + ".md", toMarkdown(all, meta, built.notes || []));
+  }
 }

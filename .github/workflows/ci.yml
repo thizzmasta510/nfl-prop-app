@@ -1,0 +1,15 @@
+name: Tests
+# Runs every test on each push to main. A rule change that breaks list building or grading shows up as a red check.
+on:
+  push: { branches: [main] }
+  pull_request: {}
+  workflow_dispatch: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node test/build_lists.test.mjs
+      - run: npm test

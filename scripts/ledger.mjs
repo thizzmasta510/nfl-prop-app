@@ -1,6 +1,6 @@
 // Append-only pick ledger: grade, report, add.
 //   node scripts/ledger.mjs grade  --ledger L.jsonl [--nba nba-trend-logs.json] [--nfl trend-logs.json] [--games games.csv] [--now ISO]
-//   node scripts/ledger.mjs report --ledger L.jsonl [--baseline baseline.json] [--snap snapshots_dir] [--out report.md]
+//   node scripts/ledger.mjs report --ledger L.jsonl [--baseline baseline.json] [--snap snapshots_dir] [--holdout NBA_HOLDOUT.md] [--out report.md]
 //   node scripts/ledger.mjs add    --ledger L.jsonl --file new_rows.jsonl     (skips ids already present)
 // Rows are never deleted. Grading only fills result/value on rows that are still null.
 import fs from "node:fs";
@@ -46,7 +46,7 @@ export function gradeRows(rows, { nba, nfl, games, nowMs = Date.now() }) {
         const season = nfl.season || 2026;
         const p = nflIdx.get(`${normName(r.player)}|${season}|${r.week}`);
         if (p) { const v = p.stats[r.market]; if (v != null) { r.value = v; r.result = cmpSide(r.side, v, r.line); changed++; } }
-        else if (r.team && nflTeamWeek.has(`${r.team}|${season}|${r.week}`)) { r.result = "void"; changed++; } // team has stats that week, player does not: did not play
+        else if (r.team && nflTeamWeek.has(`${fix(r.team)}|${season}|${r.week}`)) { r.result = "void"; changed++; } // team has stats that week, player does not: did not play
       }
     } else if (games && r.sport === "NFL") {
       const a = fix(r.away), h = fix(r.home);
@@ -112,7 +112,7 @@ export function clvStats(rows, closeFn) {
   return d.length ? { n: d.length, avg: d.reduce((a, b) => a + b, 0) / d.length } : null;
 }
 
-export function report(rows, baseline, closeFn) {
+export function report(rows, baseline, closeFn, holdoutMd) {
   const L = [];
   const props = rows.filter((r) => r.type === "prop");
   const groups = [["NBA probable", (r) => r.sport === "NBA" && r.list === "probable"], ["NBA +EV", (r) => r.sport === "NBA" && r.list === "ev"],
@@ -131,13 +131,13 @@ export function report(rows, baseline, closeFn) {
   L.push("## Edge by list (ledger rows with a price; includes pre-ledger research rows)", "", "Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better; model vs price tells you if the model adds anything.", "",
     "| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|");
   for (const [n, f] of groups) L.push(line(n, summarize(props.filter(f))));
-  const filt = props.filter((r) => r.list === "ev" && r.filtered === false);
-  L.push("", "### Side by side: +EV clean vs flagged (flag = Under with a 20+ minute teammate out)", "");
+  L.push("", "### Side by side: +EV clean vs flagged (Under with a 20+ minute teammate out), and all vs filtered (no Overs under 45c)", "");
   L.push("| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|");
-  L.push(line("+EV clean", summarize(props.filter((r) => r.list === "ev" && !r.flag))), line("+EV flagged", summarize(props.filter((r) => r.list === "ev" && r.flag))));
-  const holdRows = props.filter((r) => r.list === "ev" && r.date >= "2026-12-15" && r.ev != null && r.ev >= 0.15);
-  const hs = summarize(holdRows);
-  L.push("", "## Pre-registered holdout (EV 15%+, 30-65c, from 2026-12-15, settles at 150 picks)", "", `Picks graded: ${hs.n} of 150. ` + (hs.n ? `Hit ${pct(hs.hit)} vs price ${pct(hs.price)}, edge ${pts(hs.edge)} pts, interval ${hs.ci ? pts(hs.ci[0]) + " to " + pts(hs.ci[1]) : "n/a (too few games)"}. ${hs.n >= 150 ? (hs.ci && hs.ci[0] > 0 ? "SUCCESS: interval above 0." : "NOT PROVEN.") : "Still running; no conclusion yet."}` : "none yet"));
+  L.push(line("+EV clean", summarize(props.filter((r) => r.list === "ev" && !r.flag))), line("+EV flagged", summarize(props.filter((r) => r.list === "ev" && r.flag))),
+    line("+EV all", summarize(props.filter((r) => r.list === "ev"))), line("+EV filtered", summarize(props.filter((r) => r.list === "ev" && !(r.side === "Over" && r.ask < 0.45)))));
+  // The holdout is graded by scripts/grade_nba.mjs on every board candidate, with EV from the raw model. Ledger "ev" is the
+  // blended EV, so it cannot be used here. Copy the official result instead of recomputing it.
+  L.push("", holdoutMd ? holdoutMd.trim() : "## Holdout\n\nSee results/NBA_HOLDOUT.md on the snapshots branch.");
   const sp = rows.filter((r) => r.type !== "prop");
   L.push("", "## Spreads / totals (separate tracker)", "", "| List | W-L |", "|---|---|");
   for (const l of ["spread_probable", "spread_tilt", "total"]) { const s = sp.filter((r) => r.list === l); L.push(`| ${l} | ${s.filter((r) => r.result === "W").length}-${s.filter((r) => r.result === "L").length} |`); }
@@ -148,23 +148,24 @@ export function report(rows, baseline, closeFn) {
   return L.join("\n") + "\n";
 }
 
-// last Kalshi ask before the first tip, from later snapshots on the snapshots branch
-export function makeCloseFn(snapDir, seriesOf) {
+// Ask from the last snapshot taken after the pick was priced and before the game started. Null when there is none.
+export function makeCloseFn(snapDir) {
   if (!snapDir || !fs.existsSync(snapDir)) return null;
+  const times = [];
+  for (const d of fs.readdirSync(snapDir).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)))
+    for (const t of fs.readdirSync(`${snapDir}/${d}`).filter((x) => /^\d{4}Z$/.test(x)))
+      times.push({ dir: `${snapDir}/${d}/${t}`, ms: Date.parse(`${d}T${t.slice(0, 2)}:${t.slice(2, 4)}:00Z`) });
+  times.sort((a, b) => b.ms - a.ms);
   const cache = new Map();
   return (r) => {
-    const day = r.date; const dd = `${snapDir}/${day}`;
-    if (!fs.existsSync(dd)) return null;
-    const times = fs.readdirSync(dd).sort();
-    const listSnap = r.snapshot ? r.snapshot : null;
-    const later = times.filter((t) => !listSnap || t > listSnap);
-    if (!later.length) return null;
-    const t = later[later.length - 1]; const series = r.ticker.split("-")[0];
-    const f = `${dd}/${t}/kalshi_${series}.json`; if (!fs.existsSync(f)) return null;
+    if (!r.snapshotAt || !r.tip) return null;
+    const from = Date.parse(r.snapshotAt) + 60e3, to = Date.parse(r.tip);   // folder names drop the seconds
+    const hit = times.find((x) => x.ms > from && x.ms < to); if (!hit) return null;
+    const f = `${hit.dir}/kalshi_${r.ticker.split("-")[0]}.json`; if (!fs.existsSync(f)) return null;
     if (!cache.has(f)) cache.set(f, new Map(JSON.parse(fs.readFileSync(f, "utf8")).markets.map((m) => [m.ticker, m])));
     const m = cache.get(f).get(r.ticker); if (!m) return null;
-    if (r.tip && (t.slice(0, 4) > r.tip.slice(11, 13) + r.tip.slice(14, 16)) && day === r.tip.slice(0, 10)) return null; // after tip
-    const v = Number(r.side === "Over" ? m.yes_ask_dollars : m.no_ask_dollars); return v > 0 ? v : null;
+    const v = Number(r.side === "Over" ? m.yes_ask_dollars : m.no_ask_dollars);
+    return v > 0 && v < 1 ? v : null;
   };
 }
 
@@ -178,11 +179,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeLedger(L, rows); console.log(`graded ${n} rows; pending ${rows.filter((r) => !r.result).length}`);
   } else if (cmd === "report") {
     const rows = readLedger(L); const b = arg("baseline"); const base = b && fs.existsSync(b) ? JSON.parse(fs.readFileSync(b, "utf8")) : null;
-    const md = report(rows, base, makeCloseFn(arg("snap")));
+    const h = arg("holdout"), md = report(rows, base, makeCloseFn(arg("snap")), h && fs.existsSync(h) ? fs.readFileSync(h, "utf8") : null);
     if (arg("out")) fs.writeFileSync(arg("out"), md); else process.stdout.write(md);
   } else if (cmd === "add") {
     const rows = readLedger(L), ids = new Set(rows.map((r) => r.id));
     const nu = fs.readFileSync(arg("file"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => !ids.has(r.id));
-    writeLedger(L, rows.concat(nu)); console.log(`added ${nu.length}, skipped ${JSON.parse("[]").length || ""}duplicates`);
+    writeLedger(L, rows.concat(nu)); console.log(`added ${nu.length} rows`);
   } else { console.error("usage: ledger.mjs grade|report|add"); process.exit(1); }
 }

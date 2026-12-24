@@ -1,0 +1,37 @@
+{
+ "note": "Lists actually sent on 2026-12-23 from snapshot 2057Z. Used by test/replay_2026-12-23.mjs.",
+ "probable": [
+  "DeMar DeRozan",
+  "Duncan Robinson",
+  "Davion Mitchell",
+  "Egor Demin",
+  "Tre Jones",
+  "Jordan Poole",
+  "Trey Murphy III",
+  "Derrick Jones Jr.",
+  "Trae Young",
+  "Klay Thompson",
+  "Ace Bailey",
+  "Toumani Camara",
+  "Naz Reid",
+  "Ziaire Williams",
+  "Jaren Jackson Jr."
+ ],
+ "ev": [
+  "Cameron Boozer Over 5.5 rebounds",
+  "Nikola Jokic Under 24.5 points",
+  "Stephon Castle Over 1.5 threes",
+  "Duncan Robinson Over 2.5 threes",
+  "DeMar DeRozan Over 1.5 assists",
+  "Isaiah Stewart Over 9.5 points",
+  "Victor Wembanyama Over 11.5 rebounds",
+  "Luka Doncic Over 34.5 points",
+  "Nic Claxton Under 7.5 rebounds",
+  "Aaron Gordon Under 14.5 points",
+  "Ryan Kalkbrenner Under 7.5 rebounds",
+  "Brandon Ingram Under 19.5 points",
+  "Nikola Vucevic Under 9.5 points",
+  "Zach Edey Under 9.5 points",
+  "Luguentz Dort Under 3.5 rebounds"
+ ]
+}

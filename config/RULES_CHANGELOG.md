@@ -1,0 +1,21 @@
+# Rules changelog
+
+Every rule needs a line here: what it is, why, and what the test said. Rules freeze while a test period is running. Nothing changes the lists unless a line is added and `config/rules.json` `version` goes up.
+
+| Date | Version | Rule | Evidence | Status |
+|---|---|---|---|---|
+| 2026-10 | app | Probable band 66-75c; model not 10+ pts below price | App rule. Backtest (16 days, 8,851 rungs): probable band hit about 72% vs 71% price, no edge | keep, label as "most likely", not "mispriced" |
+| 2026-10 | app | EV list 30-65c, EV 3%+ after fee, model under 25 pts above price | App rule. Gap 15+ flagged group hit 40% vs 39% price | keep |
+| 2026-11 | house | volume 30+, 6+ games, hit share 55%+ (share of logged games on this side: NBA up to 40, NFL this season; earlier notes wrongly called it "last-10"), model 55%+ | Judgment, never tested alone | keep until tested; log result here |
+| 2026-12-13 | house | "Filtered": drop Overs under 45c and gap 25+ | Backtest: flagged group 40% vs 39% price, no support. Probable filter never binds; EV filter changed 2 of 16 days (1-1) | keep side by side, no claim |
+| 2026-12 | house | Skip Unders when a 20+ min teammate is out (flag, listed after clean picks) | Backtest: teammates-out showed no edge (market prices it) | caution only |
+| 2026-12-23 | 2026-12-23.1 | Max 3 picks per game per list | Same-game stacking (BKN, MIA) makes a 15-pick list far fewer independent bets | new, untested on results |
+| 2026-12-23 | 2026-12-23.2 | Receiving yards get a hit share from the season log | Bug fix: the NFL board gives them no hit block, so every one was dropped as "under 6 games". Not backtested as a list | new |
+| 2026-12-23 | 2026-12-23.2 | Each game logged once; automatic runs only log games within 9h of start | Process rule, no effect on which bets qualify | new |
+| 2026-12-15 | holdout | EV 15%+ group, price 30-65c, gap under 25, share 55%+, model 55%+ | Pre-registered. Settles at 150 picks, success = 95% interval (clustered by game) for hit minus price above 0 | running, frozen |
+
+## Mistakes found and fixed
+- 2026-12-18: NBA list used a two-sided "within 10 pts of price" screen; the real rule only drops picks where the model is 10+ below. Fixed in `build_lists.mjs` by reading `maxBelowPrice` / `maxAbovePrice` separately.
+- 2026-12-23: the board option `onePerPlayer:true` keeps only the highest-priced rung per player/stat/side. It hid most +EV rungs, and it ALSO shaped the probable list sent that day: Wembanyama O9.5 reb, Reaves O19.5 pts, Kessler O9.5 reb and D. Mitchell O3.5 ast qualified and were never seen (Schroder was dropped because his live price moved to 76c). Their slots went to Murphy, D. Jones Jr., Reid, Z. Williams and J. Jackson Jr. The sent list stays as the record.
+- 2026-12-23: the first report computed the holdout from the blended EV, which almost never reaches 15%. It now copies results/NBA_HOLDOUT.md.
+- Known, not changed: the holdout grader also uses `onePerPlayer:true`. It is pre-registered, so it stays, but it tests a narrower set of bets than the lists.
