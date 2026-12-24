@@ -1,0 +1,38 @@
+name: Build pick lists
+# Manual: Actions > Build pick lists > Run workflow. Builds that day's lists from a saved snapshot with config/rules.json,
+# writes lists/<sport>_<date>.{json,md} on the snapshots branch, and logs every pick to the ledger BEFORE the games.
+on:
+  workflow_dispatch:
+    inputs:
+      sport: { description: "NBA or NFL", default: "NBA" }
+      date: { description: "Game date, YYYY-MM-DD" }
+      snapshot: { description: "Snapshot folder time like 2057Z (blank = latest that day)", default: "" }
+permissions:
+  contents: write
+concurrency:
+  group: snapshots-branch
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: snapshots, path: _snap, fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Tests first
+        run: node test/build_lists.test.mjs
+      - name: Build
+        run: |
+          mkdir -p _snap/ledger; [ -f _snap/ledger/picks.jsonl ] || cp ledger/seed/picks.jsonl _snap/ledger/picks.jsonl
+          D=_snap/snapshots/${{ inputs.date }}
+          S="${{ inputs.snapshot }}"; [ -n "$S" ] || S=$(ls $D | sort | tail -1)
+          echo "using snapshot $D/$S"
+          node scripts/build_lists.mjs --sport ${{ inputs.sport }} --date ${{ inputs.date }} --snap $D/$S --out _snap/lists --ledger _snap/ledger/picks.jsonl
+          cat _snap/lists/${{ inputs.sport }}_${{ inputs.date }}.md >> $GITHUB_STEP_SUMMARY
+      - name: Save
+        run: |
+          cd _snap; git config user.name "lists"; git config user.email "lists@users.noreply.github.com"
+          git add lists ledger; git commit -m "lists ${{ inputs.sport }} ${{ inputs.date }}" || exit 0
+          git push origin snapshots
