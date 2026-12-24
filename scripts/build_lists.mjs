@@ -33,7 +33,8 @@ export function selectLists(rows, rules, { nowMs, verified = {} } = {}) {
     return r.side === rules.teammateOutFlag.side && big.length ? "Under with key teammate out: " + big.map((t) => t.name).join(", ") : "";
   };
   const common = (r, lst) => {
-    if (r.game?.tip && Date.parse(r.game.tip) <= nowMs) return "game started";
+    const tipIso = r.game?.tip ?? r.game?.kickoff;
+    if (tipIso && Date.parse(tipIso) <= nowMs) return "game started";
     if (c.skipReportPending && r.reportPending) return "injury report pending";
     const st = (r.injury?.status || "").toLowerCase();
     if (c.skipOutDoubtful && (st === "out" || st === "doubtful")) return "player " + st;
@@ -112,7 +113,7 @@ const fmtTipET = (iso) => { if (!iso) return ""; return new Date(iso).toLocaleTi
 export function toLedgerRows(sel, { sport, date, snapshot, rulesVersion }) {
   const mk = (r, list) => ({
     id: `${date}|${sport}|${list}|${r.ticker}`, date, sport, type: "prop", list, player: r.player, team: r.team,
-    game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: r.game?.tip ?? null,
+    game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: r.game?.tip ?? r.game?.kickoff ?? null,
     market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), ev: +r.ev.toFixed(4), ticker: r.ticker,
     week: r.week ?? null, flag: r.flag || "", counted: true, result: null, value: null, filtered: list === "ev" ? r.filtered : null,
     snapshot, rulesVersion, verified: !!r.verified,
@@ -123,7 +124,7 @@ export function toMarkdown(sel, { sport, date, snapshot, rulesVersion }) {
   const L = [`# ${sport} lists ${date}`, "", `Snapshot ${snapshot}Z, rules ${rulesVersion}. Odds are American, fee ignored. Team and game on every pick.`, ""];
   const tbl = (t, rs) => {
     L.push(`## ${t} (${rs.length})`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|");
-    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${r.market} | ${r.team} | ${r.game ? (r.game.home ? r.game.opp + " @ " + r.team : r.team + " @ " + r.game.opp) : ""} | ${fmtTipET(r.game?.tip)} | ${(r.buy * 100).toFixed(0)}c | ${americanOdds(r.buy)} | ${(r.model * 100).toFixed(0)}% | ${(r.ev * 100).toFixed(0)}% | ${r.flag || ""}${r.verified ? "" : " "}${r.filtered === false ? "unfiltered only" : ""} |`));
+    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${r.market} | ${r.team} | ${r.game ? (r.game.home ? r.game.opp + " @ " + r.team : r.team + " @ " + r.game.opp) : ""} | ${fmtTipET(r.game?.tip ?? r.game?.kickoff)} | ${(r.buy * 100).toFixed(0)}c | ${americanOdds(r.buy)} | ${(r.model * 100).toFixed(0)}% | ${(r.ev * 100).toFixed(0)}% | ${r.flag || ""}${r.verified ? "" : " "}${r.filtered === false ? "unfiltered only" : ""} |`));
     L.push("");
   };
   tbl("Probable (66-75c)", sel.probable); tbl("+EV (30-65c)", sel.ev);
