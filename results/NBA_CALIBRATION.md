@@ -1,6 +1,6 @@
 # NBA calibration (auto-graded)
 
-Every candidate on each day's board, graded against final box scores. 14219 graded picks over 23 days (2026-11-17 to 2026-12-23). Voids (did not play) are left out. Updated 2026-12-24T20:12:47.246Z.
+Every candidate on each day's board, graded against final box scores. 14219 graded picks over 23 days (2026-11-17 to 2026-12-23). Voids (did not play) are left out. Updated 2026-12-25T20:04:34.687Z.
 
 Hit rate is vs the Kalshi buy price at the snapshot. ROI per $ of price, with the Kalshi fee 0.07 x price x (1 - price) charged on every contract.
 
