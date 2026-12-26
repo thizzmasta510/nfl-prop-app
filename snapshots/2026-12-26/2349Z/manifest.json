@@ -1,0 +1,45 @@
+{
+ "takenAt": "2026-12-26T23:49:21.513Z",
+ "kalshi": {
+  "KXNBAPTS": {
+   "markets": 304,
+   "pages": 1
+  },
+  "KXNBAREB": {
+   "markets": 322,
+   "pages": 1
+  },
+  "KXNBAAST": {
+   "markets": 255,
+   "pages": 1
+  },
+  "KXNBA3PT": {
+   "markets": 326,
+   "pages": 1
+  },
+  "KXNFLPASSYDS": {
+   "markets": 225,
+   "pages": 1
+  },
+  "KXNFLRSHYDS": {
+   "markets": 607,
+   "pages": 1
+  },
+  "KXNFLRECYDS": {
+   "markets": 1395,
+   "pages": 2
+  },
+  "KXNFLREC": {
+   "markets": 921,
+   "pages": 1
+  },
+  "KXNFLRSHATT": {
+   "markets": 97,
+   "pages": 1
+  }
+ },
+ "sgo": {
+  "skipped": "SGO_KEY not set"
+ },
+ "errors": []
+}
