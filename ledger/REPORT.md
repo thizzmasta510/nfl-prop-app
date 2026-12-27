@@ -1,36 +1,40 @@
 # Results report
 
-Rows: 107 (graded 55, pending 51).
+Rows: 137 (graded 78, pending 58).
 
 ## Running record (baseline + ledger rows after it)
 
 Baseline through 2026-12-21 (rebuilt from chat history), plus ledger rows marked counted.
 
-- NBA props since Oct 31: 153-101 (60.2%)
+- NBA props since Oct 31: 170-107 (61.4%)
 - NFL props since Week 5: 153-90 (63.0%)
-- Combined: 306-191 (61.6%)
+- Combined: 323-197 (62.1%)
 
 - NFL spreads/totals (separate): 18-11
 
 ## Edge by list (ledger rows with a price; includes pre-ledger research rows)
 
-Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better; model vs price tells you if the model adds anything.
+The priced lists replaced the probable lists on 2026-12-26. They are graded here but are not picks, so they are not in the running record. Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better. The model column is the raw model.
 
 | List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |
 |---|---|---|---|---|---|---|---|---|
-| NBA probable | 17-10 | 63.0% | 71.7% | -8.7 | -21.9 to +5.8 | -14.1% | 0.269 | 0.241 |
-| NBA +EV | 8-14 (1v) | 36.4% | 52.4% | -16.0 | -33.7 to +0.6 | -32.6% | 0.347 | 0.265 |
+| NBA probable | 30-11 | 73.2% | 71.6% | +1.6 | -9.7 to +13.8 | 0.4% | 0.221 | 0.197 |
+| NBA +EV | 12-19 (1v) | 38.7% | 52.5% | -13.7 | -27.7 to -0.1 | -27.1% | 0.343 | 0.270 |
 | NFL probable | 2-1 | 66.7% | 72.7% | -6.0 | - | -11.8% | 0.279 | 0.208 |
 | NFL +EV | 1-2 | 33.3% | 56.3% | -23.0 | - | -51.8% | 0.375 | 0.225 |
+| NBA priced 50-66c (reference) | 0 | - | - | - | - | - | - | - |
+| NBA priced 67-75c, before 2026-12-27.1 (reference) | 0 | - | - | - | - | - | - | - |
+| NFL priced 50-66c (reference) | 0 | - | - | - | - | - | - | - |
+| NFL priced 67-75c, before 2026-12-27.1 (reference) | 0 | - | - | - | - | - | - | - |
 
 ### Side by side: +EV clean vs flagged (Under with a 20+ minute teammate out), and all vs filtered (no Overs under 45c)
 
 | List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |
 |---|---|---|---|---|---|---|---|---|
-| +EV clean | 6-9 | 40.0% | 55.1% | -15.1 | -39.8 to +8.3 | -31.5% | 0.331 | 0.258 |
-| +EV flagged | 3-7 (1v) | 30.0% | 49.4% | -19.4 | -43.3 to +5.1 | -40.1% | 0.379 | 0.265 |
-| +EV all | 9-16 (1v) | 36.0% | 52.8% | -16.8 | -33.6 to -0.7 | -34.9% | 0.350 | 0.261 |
-| +EV filtered | 9-15 (1v) | 37.5% | 53.2% | -15.7 | -33.1 to +0.6 | -32.1% | 0.349 | 0.263 |
+| +EV clean | 8-12 | 40.0% | 55.6% | -15.6 | -34.0 to +2.6 | -30.8% | 0.339 | 0.267 |
+| +EV flagged | 5-9 (1v) | 35.7% | 48.7% | -13.0 | -37.3 to +6.5 | -27.2% | 0.356 | 0.264 |
+| +EV all | 13-21 (1v) | 38.2% | 52.8% | -14.6 | -26.8 to -1.5 | -29.3% | 0.346 | 0.266 |
+| +EV filtered | 13-20 (1v) | 39.4% | 53.1% | -13.7 | -26.1 to -0.3 | -27.0% | 0.345 | 0.268 |
 
 ### Picks marked "role changed" (still counted in the record)
 
@@ -44,10 +48,10 @@ Holdout days: 2026-12-15 onward. Screens: price 30-65c, model gap under 25 pts, 
 
 | Group | Picks | Hit | Price | Edge | 95% interval (pts) | ROI |
 |---|---|---|---|---|---|---|
-| EV 15%+ | 24 | 62.5% | 57.0% | +5.5 pts | -17.0 to 28.0 | 3.5% |
-| EV 3-15% (comparison) | 70 | 52.9% | 59.3% | -6.4 pts | -16.6 to 3.7 | -14.4% |
+| EV 15%+ | 38 | 63.2% | 56.3% | +6.9 pts | -8.8 to 22.6 | 6.3% |
+| EV 3-15% (comparison) | 80 | 56.3% | 59.2% | -2.9 pts | -12.5 to 6.7 | -8.2% |
 
-**Not settled yet (24 of 150 picks).**
+**Not settled yet (38 of 150 picks).**
 
 Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts on roughly 70 picks (interval about +/-10), same sign in both halves.
 
@@ -61,11 +65,11 @@ Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts
 
 ## Closing-line value
 
-32 picks with a later price: average ask moved +0.3 pts from list time to the last snapshot before tip. Positive = the market moved toward our side.
+61 picks with a later price: average ask moved -0.1 pts from list time to the last snapshot before tip. Positive = the market moved toward our side.
 
 ## Calendar (daily record, props, counted rows only)
 
 - 2026-12-23: 15-15
 - 2026-12-24: 3-3
 - 2026-12-25: 10-9 (17 pending/void)
-- 2026-12-26: 0-0 (35 pending/void)
+- 2026-12-26: 17-6 (12 pending/void)
