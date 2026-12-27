@@ -10,7 +10,7 @@
 - `config/rules.json` all thresholds. `config/RULES_CHANGELOG.md` why. Bump `version` on any change.
 - `scripts/ledger.mjs` grade / report / add. `scripts/build_lists.mjs` lists.
 - `ledger/seed/` starting ledger (the 30 NBA picks sent 2026-12-23) and baseline totals through 2026-12-21. The live ledger is `ledger/picks.jsonl` on the snapshots branch.
-- Tests: `node test/build_lists.test.mjs`. Replay: `node test/replay_2026-12-23.mjs <snapshot dir>`.
+- Tests: `node test/build_lists.test.mjs`.
 
 ## Known limits
 - NFL props grade from `trend-logs.json` (updated Tue/Fri), so NFL results appear after the next refresh. Spreads/totals grade from nflverse `games.csv`.

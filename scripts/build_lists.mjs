@@ -62,7 +62,7 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
   if (!isP(weight)) throw new Error("selectLists needs weight, from 0 (price only) to 1 (raw model)");
   const doneGames = new Set(logged.map((r) => gameKeyOf(r.game)));
   const c = rules.common, fee = rules.fee;
-  const out = { probable: [], ev: [], dropped: [] };
+  const out = { priced: [], ev: [], dropped: [] };
   const live = rows.map((r) => {
     const v = verified[r.ticker];
     const buy = v ?? r.buy;
@@ -95,8 +95,8 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     if ((r.vol ?? 0) < c.minVolume) return "volume " + (r.vol ?? 0) + " under " + c.minVolume;
     if ((r.hit?.games ?? 0) < c.minGames) return "under " + c.minGames + " games";
     if ((r.hit?.share ?? 0) < c.minShare) return "hit share under " + c.minShare;
-    if (r.model < c.minModel) return "model under " + c.minModel;
-    if (r.model < r.buy - c.maxBelowPrice) return "model 10+ pts below price";
+    if (lst === "ev" && r.model < c.minModel) return "model under " + c.minModel;
+    if (lst === "ev" && r.model < r.buy - c.maxBelowPrice) return "model 10+ pts below price";
     if (lst === "ev" && r.model - r.buy >= c.maxAbovePrice) return "model 25+ pts above price (likely data error)";
     return null;
   };
@@ -119,8 +119,9 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     }
     return keep.slice(0, Math.max(0, rules[name].size - logged.filter((r) => r.list === name).length));
   };
-  const pb = rules.probable.band, eb = rules.ev.band;
-  out.probable = pickList("probable", (r) => r.buy >= pb[0] - 1e-9 && r.buy <= pb[1] + 1e-9, (r) => r.fair);
+  const pb = rules.priced.band, eb = rules.ev.band;
+  // A price table, not picks: the raw model neither filters nor ranks it.
+  out.priced = pickList("priced", (r) => r.buy >= pb[0] - 1e-9 && r.buy <= pb[1] + 1e-9, (r) => r.fair);
   // At weight 0 the hit chance is the price, so there is nothing to call +EV, whatever the fee.
   if (weight > 0) out.ev = pickList("ev", (r) => r.buy >= eb[0] - 1e-9 && r.buy <= eb[1] + 1e-9 && (r.fair === null || r.ev >= rules.ev.minEv), (r) => r.ev);
   // "filtered" side-by-side variant: the same EV list minus Overs under 45c and gaps of 25+
@@ -140,7 +141,7 @@ function buildNba(snap, date, { nowMs }) {
       const raw = JSON.parse(fs.readFileSync(`${snap}/kalshi_${ser}.json`, "utf8")).markets;
       const vol = new Map(raw.map((m) => [m.ticker, Number(m.volume_fp)]));
       const mk = raw.map((m) => B.parseKalshiMarket(m, stat)).filter((m) => m && m.date === date);
-      const b = B.buildNbaBoard({ markets: mk, doc, ctx, season, band: [0.05, 0.95], limit: 100000, injuries: inj, nowMs, dnpRule: "no", rankBy: "hit", onePerPlayer: false, sortBy: "market" });
+      const b = B.buildNbaBoard({ markets: mk, doc, ctx, season, band: [0.05, 0.95], limit: 100000, injuries: inj, nowMs, dnpRule: "no", rankBy: "hit", onePerPlayer: false, sortBy: "market", disagree: 1 });
       for (const r of b.rows || b.picks || []) rows.push({ ...r, market: stat, vol: vol.get(r.ticker) ?? 0 });
     }
     const notes = [];
@@ -162,7 +163,7 @@ async function buildNfl(snap, date, { nowMs }) {
     const vol = new Map(raw.map((m) => [m.ticker, Number(m.volume_fp)]));
     const mk = raw.map((m) => B.parseKalshiMarket(m, stat)).filter((m) => m && m.date === date);
     quotes.push(...mk);
-    const b = B.buildNflBoard({ markets: mk, trend, weekly, limit: 100000, nowMs, onePerPlayer: false, rankBy: "hit", band: [0.05, 0.95], minEv: -1, errorGap: 9, sortBy: "market" });
+    const b = B.buildNflBoard({ markets: mk, trend, weekly, limit: 100000, nowMs, onePerPlayer: false, rankBy: "hit", band: [0.05, 0.95], minEv: -1, errorGap: 9, sortBy: "market", disagree: 1 });
     for (const r of b.rows || b.picks || []) rows.push({ ...r, market: stat, vol: vol.get(r.ticker) ?? 0 });
   }
   const sched = (trend.schedule || []).filter((g) => g.date === date);
@@ -178,16 +179,17 @@ export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVers
     id: `${date}|${sport}|${list}|${r.ticker}`, date, sport, type: "prop", list, player: r.player, team: r.team,
     game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: tipOf(r),
     market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), fair: +r.fair.toFixed(4), ev: +r.ev.toFixed(4), evRaw: +r.evRaw.toFixed(4), ticker: r.ticker,
-    week: r.week ?? null, flag: r.flag || "", counted: true, result: null, value: null, filtered: list === "ev" ? r.filtered : null,
+    week: r.week ?? null, flag: r.flag || "", counted: list !== "priced", result: null, value: null, filtered: list === "ev" ? r.filtered : null,
     snapshot, snapshotAt, rulesVersion, verified: !!r.verified,
   });
-  return [...sel.probable.map((r) => mk(r, "probable")), ...sel.ev.map((r) => mk(r, "ev"))];
+  return [...sel.priced.map((r) => mk(r, "priced")), ...sel.ev.map((r) => mk(r, "ev"))];
 }
 // Readable list for the whole day, from ledger rows (so it always equals what is on record).
 export function toMarkdown(rows, { sport, date }, notes = []) {
   const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Hit chance = the Kalshi midpoint price, moved slightly toward the model for NBA; for NFL it is the midpoint. Buy is the asking price, so it is also the hit rate needed to break even before fees. No list here has been shown to beat its price.", "", ...notes.map((n) => `- ${n}`), ""];
-  for (const [t, list] of [["Probable (66-75c)", "probable"], ["+EV (30-65c)", "ev"]]) {
+  for (const [t, list] of [["Probable (66-75c)", "probable"], ["Priced 66-75c (reference, not picks)", "priced"], ["+EV (30-65c)", "ev"]]) {
     const rs = rows.filter((r) => r.list === list).sort((a, b) => (list === "ev" ? (a.flag ? 1 : 0) - (b.flag ? 1 : 0) : 0) || (b.fair ?? b.model) - (a.fair ?? a.model));
+    if (!rs.length && list === "probable") continue;   // list name used before rules 2026-12-26.2
     L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Hit chance | Raw model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|---|");
     rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${String(r.market).replace("_", " ")} | ${r.team} | ${r.game} | ${fmtTipET(r.tip)} | ${Math.round(r.ask * 100)}c | ${americanOdds(r.ask)} | ${r.fair == null ? "-" : Math.round(r.fair * 100) + "%"} | ${Math.round(r.model * 100)}% | ${(r.ev * 100).toFixed(1)}% | ${[r.flag, r.roleChange ? "ROLE CHANGED: " + r.roleChange : "", r.filtered === false ? "dropped by the filtered list" : ""].filter(Boolean).join("; ")} |`));
     L.push("");
@@ -217,7 +219,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (skipped.size) (built.notes ||= []).push("Skipped because the role looks changed: " + [...skipped].map(([p, t]) => `${p} (${t})`).join("; "));
   const ids = new Set(have.map((r) => r.id)), nu = toLedgerRows(sel, meta).filter((r) => !ids.has(r.id));
   const why = {}; for (const d of sel.dropped) { const k = d.reason.replace(/^volume .*/, "volume too low").replace(/^Under with.*/, "Under with key teammate out").replace(/^role change.*/, "role change"); why[k] = (why[k] || 0) + 1; }
-  console.log(`${sport} ${date}: games ${built.upcoming.length}, rungs ${built.rows.length}, new picks ${sel.probable.length} probable + ${sel.ev.length} +EV, already logged ${today(have).length}`);
+  console.log(`${sport} ${date}: games ${built.upcoming.length}, rungs ${built.rows.length}, new picks ${sel.priced.length} priced 66-75c + ${sel.ev.length} +EV, already logged ${today(have).length}`);
   console.log("dropped:", JSON.stringify(why));
   if (lp && nu.length) writeLedger(lp, have.concat(nu));
   const all = today(have.concat(nu));

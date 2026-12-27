@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26.1",
+  "version": "2026-12-26.2",
   "fee": 0.07,
   "common": {
     "minVolume": 30,
@@ -14,7 +14,7 @@
     "maxHoursToTip": 9,
     "maxSnapshotAgeHours": 6
   },
-  "probable": {
+  "priced": {
     "band": [
       0.66,
       0.75
@@ -36,7 +36,7 @@
     "minMinutes": 20,
     "side": "Under"
   },
-  "notes": "Model may not be 10+ pts BELOW the price; +EV picks 25+ pts ABOVE it are set aside as likely data errors. minShare = share of the player's logged games (NBA up to 40, NFL this season) on this side of the line, NOT last 10. Automatic runs log a game only within maxHoursToTip of its start. .2 changes: receiving yards now get a hit share (they were silently dropped); each game is logged once.",
+  "notes": "priced = reference table of 66-75c lines, not picks: no raw-model filter, ranked by corrected hit chance, not counted in the record. minModel, maxBelowPrice and maxAbovePrice apply to the +EV list only and use the raw model. minShare = share of the player's logged games (NBA up to 40, NFL this season) on this side of the line, NOT last 10. Automatic runs log a game only within maxHoursToTip of its start; each game is logged once.",
   "roleChange": {
     "ratio": 2,
     "games": 4,

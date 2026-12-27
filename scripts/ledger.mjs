@@ -118,7 +118,8 @@ export function report(rows, baseline, closeFn, holdoutMd) {
   const L = [];
   const props = rows.filter((r) => r.type === "prop");
   const groups = [["NBA probable", (r) => r.sport === "NBA" && r.list === "probable"], ["NBA +EV", (r) => r.sport === "NBA" && r.list === "ev"],
-    ["NFL probable", (r) => r.sport === "NFL" && r.list === "probable"], ["NFL +EV", (r) => r.sport === "NFL" && r.list === "ev"]];
+    ["NFL probable", (r) => r.sport === "NFL" && r.list === "probable"], ["NFL +EV", (r) => r.sport === "NFL" && r.list === "ev"],
+    ["NBA priced 66-75c (reference)", (r) => r.sport === "NBA" && r.list === "priced"], ["NFL priced 66-75c (reference)", (r) => r.sport === "NFL" && r.list === "priced"]];
   L.push("# Results report", "", `Rows: ${rows.length} (graded ${rows.filter((r) => r.result === "W" || r.result === "L").length}, pending ${rows.filter((r) => !r.result).length}).`, "");
   L.push("## Running record (baseline + ledger rows after it)", "");
   if (baseline) {
@@ -130,7 +131,7 @@ export function report(rows, baseline, closeFn, holdoutMd) {
     const sp = rows.filter((r) => r.counted && r.type !== "prop"), sw = sp.filter((r) => r.result === "W").length, sl = sp.filter((r) => r.result === "L").length;
     L.push(`- NFL spreads/totals (separate): ${baseline.nfl_spreads_totals[0] + sw}-${baseline.nfl_spreads_totals[1] + sl}`, "");
   }
-  L.push("## Edge by list (ledger rows with a price; includes pre-ledger research rows)", "", "Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better. The model column is the raw model.", "",
+  L.push("## Edge by list (ledger rows with a price; includes pre-ledger research rows)", "", "The priced 66-75c lists replaced the probable lists on 2026-12-26. They are graded here but are not picks, so they are not in the running record. Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better. The model column is the raw model.", "",
     "| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|");
   for (const [n, f] of groups) L.push(line(n, summarize(props.filter(f))));
   L.push("", "### Side by side: +EV clean vs flagged (Under with a 20+ minute teammate out), and all vs filtered (no Overs under 45c)", "");
