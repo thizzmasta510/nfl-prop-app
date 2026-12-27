@@ -187,7 +187,7 @@ export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVers
 // Readable list for the whole day, from ledger rows (so it always equals what is on record).
 export function toMarkdown(rows, { sport, date }, notes = []) {
   const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Hit chance = the Kalshi midpoint price, moved slightly toward the model for NBA; for NFL it is the midpoint. Buy is the asking price, so it is also the hit rate needed to break even before fees. No list here has been shown to beat its price.", "", ...notes.map((n) => `- ${n}`), ""];
-  for (const [t, list] of [["Probable (66-75c)", "probable"], ["Priced 66-75c (reference, not picks)", "priced"], ["+EV (30-65c)", "ev"]]) {
+  for (const [t, list] of [["Probable (66-75c)", "probable"], ["Priced lines (reference, not picks)", "priced"], ["+EV (30-65c)", "ev"]]) {
     const rs = rows.filter((r) => r.list === list).sort((a, b) => (list === "ev" ? (a.flag ? 1 : 0) - (b.flag ? 1 : 0) : 0) || (b.fair ?? b.model) - (a.fair ?? a.model));
     if (!rs.length && list === "probable") continue;   // list name used before rules 2026-12-26.2
     L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Hit chance | Raw model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|---|");
@@ -219,7 +219,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (skipped.size) (built.notes ||= []).push("Skipped because the role looks changed: " + [...skipped].map(([p, t]) => `${p} (${t})`).join("; "));
   const ids = new Set(have.map((r) => r.id)), nu = toLedgerRows(sel, meta).filter((r) => !ids.has(r.id));
   const why = {}; for (const d of sel.dropped) { const k = d.reason.replace(/^volume .*/, "volume too low").replace(/^Under with.*/, "Under with key teammate out").replace(/^role change.*/, "role change"); why[k] = (why[k] || 0) + 1; }
-  console.log(`${sport} ${date}: games ${built.upcoming.length}, rungs ${built.rows.length}, new picks ${sel.priced.length} priced 66-75c + ${sel.ev.length} +EV, already logged ${today(have).length}`);
+  console.log(`${sport} ${date}: games ${built.upcoming.length}, rungs ${built.rows.length}, new picks ${sel.priced.length} priced + ${sel.ev.length} +EV, already logged ${today(have).length}`);
   console.log("dropped:", JSON.stringify(why));
   if (lp && nu.length) writeLedger(lp, have.concat(nu));
   const all = today(have.concat(nu));

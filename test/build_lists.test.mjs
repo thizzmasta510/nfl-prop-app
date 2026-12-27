@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { selectLists as selectRaw, roleShifts, correctedChance, toLedgerRows, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
 import { gradeRows, summarize, normName, makeCloseFn } from "../scripts/ledger.mjs";
 const rules = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url)));
+rules.priced.band = [0.66, 0.75];   // fixed for the rule tests below, whatever the live band is
 const base = { team: "AAA", norm: "p", player: "P", side: "Over", line: 9.5, buy: 0.70, model: 0.80, ev: 0.05, hit: { games: 20, share: 0.8 }, vol: 100, injury: null, teammatesOut: [], game: { opp: "BBB", home: true, tip: "2026-12-24T00:00:00Z" } };
 const R = (o) => { const x = { ...base, ticker: "T" + Math.random(), ...o }; return "mid" in x ? x : { ...x, mid: x.buy - 0.005 }; };
 // The selection rules are tested on the raw model (weight 1) unless a test names a weight.
@@ -110,4 +111,8 @@ assert.deepEqual({ NBA: PRICE_WEIGHT.nba, NFL: PRICE_WEIGHT.nfl }, rules.modelWe
 // reference rows are graded but never enter the running record; +EV rows do
 const lr = toLedgerRows({ priced: [{ ...R({ ticker: "p1" }), fair: 0.7, evRaw: 0.1 }], ev: [{ ...R({ ticker: "e1" }), fair: 0.7, evRaw: 0.1 }] }, { sport: "NBA", date: "2026-12-27" });
 assert.deepEqual(lr.map((r) => [r.list, r.counted]), [["priced", false], ["ev", true]]);
+// the live priced band is -200 to +100: 50c and 66c are in, 49c and 67c are out
+const bandOf = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url))).priced.band;
+const inBand = [0.49, 0.50, 0.66, 0.67].filter((p, i) => selectRaw([R({ ticker: "b" + i, norm: "b" + i, buy: p })], { ...rules, priced: { ...rules.priced, band: bandOf } }, { nowMs: now, weight: 0 }).priced.length);
+assert.deepEqual(inBand, [0.50, 0.66]);
 console.log("build_lists + ledger tests passed");
