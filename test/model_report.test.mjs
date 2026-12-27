@@ -120,8 +120,8 @@ const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${
   // +EV lists: Overs at mid 0.49, ask 0.50. Blended (weight 0.30): P1 (hit chance 0.75) clears 3% after the fee; P2 (0.60) does not.
   // Raw: P2 (0.60) qualifies; P1 is 15+ points above the price and is set aside.
   const evr = [{ ...rungs[0], mid: 0.49, overBuy: 0.50, underBuy: 0.52, hit: 0.75, cur: 0.50, y: 1 }, { ...rungs[1], mid: 0.49, overBuy: 0.50, underBuy: 0.52, hit: 0.60, cur: 0.50, y: 0 }];
-  assert.ok(evPerDollar(blendWithPrice(0.75, 0.49), 0.50) >= 0.03 && evPerDollar(blendWithPrice(0.60, 0.49), 0.50) < 0.03);
-  const ev = summarizeReports([{ date: "2026-11-02", sport: "nba", stat: "rebounds", rungs: evr }]).lists;
+  assert.ok(evPerDollar(blendWithPrice(0.75, 0.49, 0.3), 0.50) >= 0.03 && evPerDollar(blendWithPrice(0.60, 0.49, 0.3), 0.50) < 0.03);
+  const ev = summarizeReports([{ date: "2026-11-02", sport: "nba", stat: "rebounds", rungs: evr }], { evWeight: 0.3 }).lists;
   assert.equal(ev["ev|hit"].picks, 1); assert.equal(ev["ev|hit"].hits, 1); close(ev["ev|hit"].units, 1);
   assert.equal(ev["evraw|hit"].picks, 1); assert.equal(ev["evraw|hit"].hits, 0);
   // a higher weight lets P2 in as well
@@ -134,14 +134,14 @@ const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${
   let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
   const make = (n, w) => Array.from({ length: n }, (_, i) => { const mid = 0.2 + 0.6 * rnd(), est = Math.min(0.95, Math.max(0.05, mid + (rnd() - 0.5) * 0.4));
     return { player: "P" + i, strike: 10, mid, cur: est, proj: null, hit: est, y: rnd() < sg(lg(mid) + w * (lg(est) - lg(mid))) ? 1 : 0 }; });
-  const big = fitPriceWeight([{ date: "2026-11-02", sport: "nba", stat: "points", rungs: make(40000, 0.5) }]);
+  const big = fitPriceWeight([{ date: "2026-11-02", sport: "nba", stat: "points", rungs: make(40000, 0.5) }], 0.3);
   assert.equal(big.playerNights, 40000); assert.ok(Math.abs(big.fitted - 0.5) < 0.08, String(big.fitted));
   close(big.weight, Math.round(((40000 * big.fitted + 1000 * 0.3) / 41000) * 1000) / 1000, 1e-9);
-  const small = fitPriceWeight([{ date: "2026-11-02", sport: "nba", stat: "points", rungs: make(50, 0.5) }]);
+  const small = fitPriceWeight([{ date: "2026-11-02", sport: "nba", stat: "points", rungs: make(50, 0.5) }], 0.3);
   assert.ok(Math.abs(small.weight - 0.3) < 0.06, String(small.weight));       // 50 player-nights barely move it
-  assert.deepEqual(fitPriceWeight([]), { weight: 0.3, fitted: null, playerNights: 0, rungs: 0 });
+  assert.deepEqual(fitPriceWeight([], 0.3), { weight: 0.3, fitted: null, playerNights: 0, rungs: 0 });
   // the market knows everything (true weight 0): the fit goes to about 0 and the used weight falls with it
-  const zero = fitPriceWeight([{ date: "2026-11-02", sport: "nba", stat: "points", rungs: make(40000, 0) }]);
+  const zero = fitPriceWeight([{ date: "2026-11-02", sport: "nba", stat: "points", rungs: make(40000, 0) }], 0.3);
   assert.ok(Math.abs(zero.fitted) < 0.08 && zero.weight < 0.1, JSON.stringify(zero));
 }
 console.log("model report tests passed");

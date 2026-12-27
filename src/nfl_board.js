@@ -11,7 +11,7 @@
 
 import { scoreProp, normalizeName } from "./model.js";
 import { gameLogs } from "./trends.js";
-import { parseKalshiMarket, dropBrokenRungs, boardSort, suggestedLimit, evPerDollar, blendWithPrice, EV_RULES } from "./nba_board.js";
+import { parseKalshiMarket, dropBrokenRungs, boardSort, suggestedLimit, evPerDollar, blendWithPrice, PRICE_WEIGHT } from "./nba_board.js";
 import { impliedTotal } from "./game_script.js";
 
 import { nflOppIndex, nflOpportunityProjection, nflProbAtLeast, nflOppSummary, nflRole, NFL_OPP_STATS } from "./nfl_opportunity.js";
@@ -59,7 +59,7 @@ export function buildNflBoard(opts) {
   // Plus-money / coin-flip bands: keep a side only when the model is minGap or more ABOVE the price.
   const minGap = Number.isFinite(opts.minGap) ? opts.minGap : null;
   const minEv = Number.isFinite(opts.minEv) ? opts.minEv : null;   // EV list: keep a side only at this EV or better
-  const evWeight = Number.isFinite(opts.evWeight) ? opts.evWeight : EV_RULES.weight;
+  const evWeight = Number.isFinite(opts.evWeight) ? opts.evWeight : PRICE_WEIGHT.nfl;
   const season = Number(trend.season) || new Date().getUTCFullYear();
   const schedule = Array.isArray(trend.schedule) ? trend.schedule : [];
   const priors = trend.priorSeason || {};

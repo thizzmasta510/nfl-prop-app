@@ -137,22 +137,23 @@ export function suggestedLimit(mid, buy) {
 //
 // The chance used is not the app's raw estimate. The Kalshi price has been the more
 // accurate number, so the chance starts at the Kalshi mid and moves only part of the
-// way (in log-odds) toward the estimate: blendWithPrice(). The share it moves, the
-// weight, starts at EV_RULES.weight and is refit from the saved Kalshi slates each time
-// the Model Report is opened (fitPriceWeight in src/model_report.js), pulled toward the
-// starting value until about EV_RULES.priorNights player-nights have been graded.
-// 0.30 is a starting guess: the one clean check so far (2026 NFL sportsbook lines)
-// put about 0.16 on Proj, before the hit chance existed.
+// way (in log-odds) toward the estimate: blendWithPrice(). The share it moves is fixed per
+// sport in PRICE_WEIGHT, the same numbers as modelWeight in config/rules.json (a test
+// checks they match). The Model Report still shows what the graded slates would fit, but
+// that fit never changes the Boards. See config/RULES_CHANGELOG.md, 2026-12-26.
+export const PRICE_WEIGHT = { nba: 0.14, nfl: 0 };
 export const KALSHI_TAKER_FEE = 0.07;
 // errorGap: an estimate 25+ points above the price is set aside, not listed. On real prices
 // those were players whose role had just changed (a back with 4 games on file priced as the
 // starter): the app is missing news, and blending alone still ranked them first.
-export const EV_RULES = { band: [0.30, 0.65], minEv: 0.03, weight: 0.30, priorNights: 1000, errorGap: 0.25, rawErrorGap: 0.15 };
+export const EV_RULES = { band: [0.30, 0.65], minEv: 0.03, priorNights: 1000, errorGap: 0.25, rawErrorGap: 0.15 };
 const lgt = (p) => { const q = Math.min(0.999, Math.max(0.001, p)); return Math.log(q / (1 - q)); };
-/** The Kalshi mid moved `w` of the way (log-odds) toward the estimate. */
-export function blendWithPrice(estimate, mid, w = EV_RULES.weight) {
+/** The Kalshi mid moved `w` of the way (log-odds) toward the estimate. 0 = the mid itself, 1 = the estimate. */
+export function blendWithPrice(estimate, mid, w) {
+  if (!(w >= 0 && w <= 1)) throw new Error("blendWithPrice needs a weight from 0 to 1");
   if (!(estimate >= 0 && estimate <= 1)) return null;
-  if (!(mid > 0 && mid < 1)) return estimate;
+  if (!(mid > 0 && mid < 1)) return null;
+  if (w === 0) return mid;
   return 1 / (1 + Math.exp(-(lgt(mid) + w * (lgt(estimate) - lgt(mid)))));
 }
 export function evPerDollar(estimate, price, fee = KALSHI_TAKER_FEE) {
@@ -160,12 +161,14 @@ export function evPerDollar(estimate, price, fee = KALSHI_TAKER_FEE) {
   return (estimate - price - fee * price * (1 - price)) / price;
 }
 
-/** Board order. "edge" = model / price (expected return per dollar), the useful order for plus-money bands;
+/** The chance shown and sorted on: the corrected one, or the estimate on rows without it. */
+const shown = (r) => (Number.isFinite(r.fair) ? r.fair : r.model);
+/** Board order. "edge" = corrected chance / price (expected return per dollar), the useful order for plus-money bands;
  *  "ev" = expected value after the fee, highest first. */
 export function boardSort(sortBy) {
   if (sortBy === "ev") return (a, b) => b.ev - a.ev || b.model - a.model;
-  if (sortBy === "edge") return (a, b) => b.model / b.market - a.model / a.market || b.model - a.model;
-  if (sortBy === "model") return (a, b) => b.model - a.model || b.market - a.market;
+  if (sortBy === "edge") return (a, b) => shown(b) / b.market - shown(a) / a.market || shown(b) - shown(a);
+  if (sortBy === "model") return (a, b) => shown(b) - shown(a) || b.market - a.market;
   return (a, b) => b.market - a.market || b.model - a.model;
 }
 
@@ -180,7 +183,7 @@ export function buildNbaBoard(opts) {
   // aside sides where the model is so far above that it is more likely a data error.
   const minGap = Number.isFinite(opts.minGap) ? opts.minGap : null, errorGap = Number.isFinite(opts.errorGap) ? opts.errorGap : null;
   const minEv = Number.isFinite(opts.minEv) ? opts.minEv : null;   // EV list: keep a side only at this EV or better
-  const evWeight = Number.isFinite(opts.evWeight) ? opts.evWeight : EV_RULES.weight;
+  const evWeight = Number.isFinite(opts.evWeight) ? opts.evWeight : PRICE_WEIGHT.nba;
   const dataErrors = [];
   const sortBy = ["model", "edge", "ev"].includes(opts.sortBy) ? opts.sortBy : "market";
   const onePerPlayer = opts.onePerPlayer !== false;

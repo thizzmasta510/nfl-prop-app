@@ -9,7 +9,7 @@
 //
 // Pure functions; src/index.js does the I/O.
 
-import { buildNbaBoard, parseKalshiMarket, eventDate, evPerDollar, blendWithPrice, EV_RULES } from "./nba_board.js";
+import { buildNbaBoard, parseKalshiMarket, eventDate, evPerDollar, blendWithPrice, PRICE_WEIGHT, EV_RULES } from "./nba_board.js";
 import { teamContext } from "./nba_model.js";
 import { buildNflBoard } from "./nfl_board.js";
 
@@ -139,7 +139,7 @@ const ll = (p, y) => -(y ? Math.log(clip(p)) : Math.log(1 - clip(p)));
  *            four stats): Kalshi's mid, the current model and the hit chance.
  */
 export function summarizeReports(reports, opts = {}) {
-  const weight = Number.isFinite(opts.evWeight) ? opts.evWeight : EV_RULES.weight;
+  const fixed = Number.isFinite(opts.evWeight) ? opts.evWeight : null;
   const acc = { n: 0, mkt: 0, cur: 0, proj: 0, bMkt: 0, bCur: 0, bProj: 0 };
   const hacc = { n: 0, mkt: 0, cur: 0, hit: 0 };
   const pairs = new Map();   // player-night -> summed log loss difference
@@ -176,7 +176,7 @@ export function summarizeReports(reports, opts = {}) {
       const coin = sides.filter((s) => s.buy >= 0.48 && s.buy <= 0.53 && s[est] >= s.buy + 0.05 && s[est] - s.buy <= 0.15).sort((a, b) => (b[est] - b.buy) - (a[est] - a.buy));
       // +EV list (the Board's band=ev): price 30-65%, EV 3%+ after the fee on the chance blended with the Kalshi mid, estimates 25+ points above the price set aside, highest EV first.
       // "evraw": the same list on the raw estimate (no blend; estimates 15+ points above the price set aside), kept to see whether blending helps.
-      const evOf = (s2) => evPerDollar(blendWithPrice(s2[est], s2.mid, weight), s2.buy);
+      const evOf = (s2) => evPerDollar(blendWithPrice(s2[est], s2.mid, fixed ?? PRICE_WEIGHT[reps[0].sport] ?? 0), s2.buy);
       const inBand = sides.filter((s2) => s2.buy >= EV_RULES.band[0] && s2.buy <= EV_RULES.band[1]);
       const evL = inBand.filter((s2) => evOf(s2) >= EV_RULES.minEv && s2[est] - s2.buy <= EV_RULES.errorGap + 1e-9).sort((x, y) => evOf(y) - evOf(x));
       const evRaw = inBand.filter((s2) => evPerDollar(s2[est], s2.buy) >= EV_RULES.minEv && s2[est] - s2.buy <= EV_RULES.rawErrorGap).sort((x, y) => evPerDollar(y[est], y.buy) - evPerDollar(x[est], x.buy));
@@ -211,12 +211,13 @@ export function summarizeReports(reports, opts = {}) {
 /**
  * How much weight the app's estimate deserves next to the Kalshi price, from graded slates.
  * Fits one number w in  P(Over) = sigmoid( logit(mid) + w x (logit(estimate) - logit(mid)) )
- * by maximum likelihood (estimate = hit chance, else Proj, else the model). The weight the
- * Board uses is that fit pulled toward the starting value: with n graded player-nights,
+ * by maximum likelihood (estimate = hit chance, else Proj, else the model). `weight` is that
+ * fit pulled toward the starting value: with n graded player-nights,
  * (n x fit + priorNights x start) / (n + priorNights), kept inside 0-0.6.
+ * For the Model Report only: the Boards use the fixed PRICE_WEIGHT.
  * Returns { weight, fitted, playerNights, rungs } (fitted null with nothing to fit).
  */
-export function fitPriceWeight(reports, start = EV_RULES.weight, priorNights = EV_RULES.priorNights) {
+export function fitPriceWeight(reports, start = 0, priorNights = EV_RULES.priorNights) {
   const lg = (p) => { const q = Math.min(0.999, Math.max(0.001, p)); return Math.log(q / (1 - q)); };
   const rows = [], nights = new Set();
   for (const rep of reports || []) for (const r of rep.rungs || []) {

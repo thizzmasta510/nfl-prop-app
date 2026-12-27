@@ -49,15 +49,17 @@ export function roleShifts(quotes, games, rule) {
 }
 
 // Corrected hit chance: start at the Kalshi mid and move only `w` of the way (log-odds) toward the model.
-// w = 0 is the price itself, w = 1 is the raw model. Weights per sport: rules.modelWeight.
+// w = 0 is the mid itself, w = 1 is the raw model. Weights per sport: rules.modelWeight. Null when an input is missing.
 const lgt = (p) => { const q = Math.min(0.999, Math.max(0.001, p)); return Math.log(q / (1 - q)); };
-export const correctedChance = (model, mid, w) => (w === 1 ? model : 1 / (1 + Math.exp(-(lgt(mid) + w * (lgt(model) - lgt(mid))))));
+const isP = (p) => Number.isFinite(p) && p >= 0 && p <= 1;
+export const correctedChance = (model, mid, w) => (!isP(model) || !isP(mid) || !isP(w) ? null : w === 0 ? mid : w === 1 ? model : 1 / (1 + Math.exp(-(lgt(mid) + w * (lgt(model) - lgt(mid))))));
 
 // Pure selection step: rows in, lists out. Tested by test/build_lists.test.mjs.
 const teamsKey = (a, b) => [a, b].sort().join("-");
 const gameKeyOf = (g) => { const m = String(g || "").split(" @ "); return m.length === 2 ? teamsKey(m[0], m[1]) : ""; };
 const tipOf = (r) => r.game?.tip ?? r.game?.kickoff ?? null;
-export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], maxHoursToTip = null, weight = 1 } = {}) {
+export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], maxHoursToTip = null, weight } = {}) {
+  if (!isP(weight)) throw new Error("selectLists needs weight, from 0 (price only) to 1 (raw model)");
   const doneGames = new Set(logged.map((r) => gameKeyOf(r.game)));
   const c = rules.common, fee = rules.fee;
   const out = { probable: [], ev: [], dropped: [] };
@@ -66,8 +68,8 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     const buy = v ?? r.buy;
     const model = r.model;
     // With a live price the mid moves by the same amount as the ask.
-    const mid = Math.min(0.99, Math.max(0.01, (r.mid ?? r.buy) + (buy - r.buy)));
-    const fair = correctedChance(model, mid, weight), ev = evAt(fair, buy, fee);
+    const mid = Number.isFinite(r.mid) ? Math.min(0.99, Math.max(0.01, r.mid + (buy - r.buy))) : null;
+    const fair = correctedChance(model, mid, weight), ev = fair === null ? null : evAt(fair, buy, fee);
     // Receiving yards carry no "hit" block from the NFL board; use the season log (same meaning: share of games on this side).
     let hit = r.hit;
     if (!hit && Array.isArray(r.log) && r.log.length) hit = { games: r.log.length, share: r.log.filter((x) => (r.side === "Over" ? x > r.line : x < r.line)).length / r.log.length };
@@ -82,6 +84,7 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     const tip = Date.parse(tipOf(r) || "");
     if (!Number.isFinite(tip)) return "no start time";
     if (tip <= nowMs) return "game started";
+    if (r.fair === null) return "no midpoint price or model value";
     if (maxHoursToTip && tip - nowMs > maxHoursToTip * 3600e3) return "too early: a later snapshot will price this game";
     if (doneGames.has(teamsKey(r.team, r.game?.opp))) return "game already logged";
     if (c.skipReportPending && r.reportPending) return "injury report pending";
@@ -118,7 +121,8 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
   };
   const pb = rules.probable.band, eb = rules.ev.band;
   out.probable = pickList("probable", (r) => r.buy >= pb[0] - 1e-9 && r.buy <= pb[1] + 1e-9, (r) => r.fair);
-  out.ev = pickList("ev", (r) => r.buy >= eb[0] - 1e-9 && r.buy <= eb[1] + 1e-9 && r.ev >= rules.ev.minEv, (r) => r.ev);
+  // At weight 0 the hit chance is the price, so there is nothing to call +EV, whatever the fee.
+  if (weight > 0) out.ev = pickList("ev", (r) => r.buy >= eb[0] - 1e-9 && r.buy <= eb[1] + 1e-9 && (r.fair === null || r.ev >= rules.ev.minEv), (r) => r.ev);
   // "filtered" side-by-side variant: the same EV list minus Overs under 45c and gaps of 25+
   out.ev.forEach((r) => { r.filtered = !(r.side === "Over" && r.buy < rules.filtered.minOverPrice); });
   return out;
@@ -181,7 +185,7 @@ export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVers
 }
 // Readable list for the whole day, from ledger rows (so it always equals what is on record).
 export function toMarkdown(rows, { sport, date }, notes = []) {
-  const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Hit chance = the Kalshi price, moved slightly toward the model for NBA; for NFL it is the price. No list here has been shown to beat its price.", "", ...notes.map((n) => `- ${n}`), ""];
+  const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Hit chance = the Kalshi midpoint price, moved slightly toward the model for NBA; for NFL it is the midpoint. Buy is the asking price, so it is also the hit rate needed to break even before fees. No list here has been shown to beat its price.", "", ...notes.map((n) => `- ${n}`), ""];
   for (const [t, list] of [["Probable (66-75c)", "probable"], ["+EV (30-65c)", "ev"]]) {
     const rs = rows.filter((r) => r.list === list).sort((a, b) => (list === "ev" ? (a.flag ? 1 : 0) - (b.flag ? 1 : 0) : 0) || (b.fair ?? b.model) - (a.fair ?? a.model));
     L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Hit chance | Raw model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|---|");

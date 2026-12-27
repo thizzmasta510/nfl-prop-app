@@ -44,7 +44,7 @@ assert.equal(b.excluded.wideSpread, 1);
 assert.ok(b.dataErrors.some((e) => e.player === "Stale Prior") || !keys.some((k) => k.startsWith("Stale Prior")), "stale-prior side set aside or vetoed");
 const sb = b.rows.find((r) => r.player === "Steady Back");
 assert.equal(sb.oppDefRank, 18); assert.equal(sb.game.opp, "CAR"); assert.equal(sb.prior, 85);
-for (let i = 1; i < b.rows.length; i++) assert.ok(b.rows[i - 1].model >= b.rows[i].model, "sorted by model");
+for (let i = 1; i < b.rows.length; i++) assert.ok(b.rows[i - 1].fair >= b.rows[i].fair, "sorted by corrected hit chance");
 // Game script: TB is a 6.5-point favorite after even games, so its RB gets a rushing bump.
 assert.equal(sb.teamSpread, 6.5); assert.equal(sb.gameTotal, 44.5); assert.ok(sb.gameScriptAdj > 0);
 assert.equal(b.linesIncluded, true);
@@ -76,6 +76,6 @@ assert.ok(lp0.rows.length >= lp.rows.length && lp.excluded.belowMinGap === lp0.r
   for (const r of m.rows) { assert.equal(r.rankedBy, "model"); assert.equal(r.model, r.modelCurrent); }
   // a market without volume data (Rookie Wr has no targets) falls back to Model even when ranking by Proj
   for (const r of pj.rows.filter((x) => x.player === "Rookie Wr")) { assert.equal(r.rankedBy, "model"); assert.equal(r.modelProj, null); }
-  for (let i = 1; i < pj.rows.length; i++) assert.ok(pj.rows[i - 1].model >= pj.rows[i].model - 1e-12);   // sorted by the ranking estimate
+  for (let i = 1; i < pj.rows.length; i++) assert.ok(pj.rows[i - 1].fair >= pj.rows[i].fair - 1e-12);   // sorted by the ranking estimate
 }
 console.log("nfl board tests passed");

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { hitFeatures, nbaHitChance, historyIndex, HIT_COEF, HIT_WINDOWS, HIT_STATS,
   nflHitFeatures, nflHitChance, nflRecentIndex, NFL_HIT_COEF, NFL_HIT_GAMES, NFL_HIT_VOLUME } from "../src/hit_chance.js";
 import { buildNflBoard, parseKalshiMarket as parseNfl } from "../src/nfl_board.js";
-import { buildNbaBoard, parseKalshiMarket, evPerDollar, blendWithPrice, EV_RULES, KALSHI_TAKER_FEE, boardSort } from "../src/nba_board.js";
+import { buildNbaBoard, parseKalshiMarket, evPerDollar, blendWithPrice, PRICE_WEIGHT, EV_RULES, KALSHI_TAKER_FEE, boardSort } from "../src/nba_board.js";
 import { nbaProjection, probAtLeast, SPREAD_ADJ } from "../src/nba_model.js";
 import { normalizeName } from "../src/model.js";
 
@@ -129,27 +129,29 @@ assert.deepEqual(NFL_HIT_COEF, { receptions: [-0.423, 0.855, 0.515, 0.116], rush
   close(evPerDollar(0.60, 0.50), (0.60 - 0.50 - 0.07 * 0.25) / 0.50);      // +16.5% per dollar
   assert.ok(evPerDollar(0.51, 0.50) < 0);                                    // one point is less than the fee
   assert.equal(evPerDollar(0.6, 0), null); assert.equal(KALSHI_TAKER_FEE, 0.07);
-  assert.deepEqual(EV_RULES, { band: [0.30, 0.65], minEv: 0.03, weight: 0.30, priorNights: 1000, errorGap: 0.25, rawErrorGap: 0.15 });
-  // the chance used for EV: the Kalshi mid moved 30% of the way (log-odds) toward the estimate
-  close(blendWithPrice(0.77, 0.61), 1 / (1 + Math.exp(-(logit(0.61) + 0.3 * (logit(0.77) - logit(0.61))))));
-  close(blendWithPrice(0.6, 0.6), 0.6); close(blendWithPrice(0.8, 0.5, 0), 0.5); close(blendWithPrice(0.8, 0.5, 1), 0.8); assert.equal(blendWithPrice(0.7, null), 0.7);
+  assert.deepEqual(EV_RULES, { band: [0.30, 0.65], minEv: 0.03, priorNights: 1000, errorGap: 0.25, rawErrorGap: 0.15 });
+  assert.deepEqual(PRICE_WEIGHT, { nba: 0.14, nfl: 0 }); assert.throws(() => blendWithPrice(0.6, 0.5), /weight/);
+  // the chance used for EV: the Kalshi mid moved part of the way (log-odds) toward the estimate
+  close(blendWithPrice(0.77, 0.61, 0.3), 1 / (1 + Math.exp(-(logit(0.61) + 0.3 * (logit(0.77) - logit(0.61))))));
+  close(blendWithPrice(0.6, 0.6, 0.3), 0.6); close(blendWithPrice(0.8, 0.5, 0), 0.5); close(blendWithPrice(0.8, 0.5, 1), 0.8); assert.equal(blendWithPrice(0.7, null, 0.3), null);
   assert.deepEqual([{ ev: 0.04, model: 0.5 }, { ev: 0.12, model: 0.4 }].sort(boardSort("ev")).map((r) => r.ev), [0.12, 0.04]);
   const day = (i) => new Date(Date.UTC(2026, 10, 1) - i * 2 * 864e5).toISOString().slice(0, 10);
   const players = Array.from({ length: 20 }, (_, i) => ({ name: "Ann Guard", team: "AAA", opponent: "BBB", season: 2026, date: day(i + 1), seasonType: "Regular Season", position: "G",
     stats: { points: 16 + (i % 9), rebounds: 4, assists: 5, threes: 2, minutes: 32 } }));
   const upcoming = [{ g: "1", date: "2026-11-02", tip: "2026-11-03T00:00:00Z", home: "AAA", away: "BBB" }];
   const mk = (bid, ask) => parseKalshiMarket({ ticker: "KXNBAPTS-26NOV02BBBAAA-AG-20", event_ticker: "KXNBAPTS-26NOV02BBBAAA", title: "Ann Guard: 20+ points", status: "active", yes_bid_dollars: bid.toFixed(2), yes_ask_dollars: ask.toFixed(2) }, "points");
-  const run = (m, o = {}) => buildNbaBoard({ markets: [m], doc: { players, upcoming }, ctx: null, season: 2026, nowMs: Date.parse("2026-11-02T15:00:00Z"), band: [0.2, 0.8], rankBy: "hit", sortBy: "ev", disagree: 1, ...o });
+  const run = (m, o = {}) => buildNbaBoard({ evWeight: 0.3, markets: [m], doc: { players, upcoming }, ctx: null, season: 2026, nowMs: Date.parse("2026-11-02T15:00:00Z"), band: [0.2, 0.8], rankBy: "hit", sortBy: "ev", disagree: 1, ...o });
   const est = run(mk(0.49, 0.51)).rows.find((r) => r.side === "Over").hitChance;
   const ask = Math.round((est - 0.20) * 100) / 100;                          // price the Over 20 points under the estimate
   const b = run(mk(ask - 0.02, ask), { minEv: EV_RULES.minEv }), over = b.rows.find((r) => r.side === "Over");
   assert.equal(b.sortBy, "ev"); assert.equal(b.evWeight, 0.30);
-  close(over.fair, blendWithPrice(over.hitChance, ask - 0.01)); close(over.ev, evPerDollar(over.fair, ask)); close(over.evRaw, evPerDollar(over.hitChance, ask));
+  close(over.fair, blendWithPrice(over.hitChance, ask - 0.01, 0.3)); close(over.ev, evPerDollar(over.fair, ask)); close(over.evRaw, evPerDollar(over.hitChance, ask));
   assert.ok(over.ev >= 0.03 && over.ev < over.evRaw / 2);                    // blended EV is a fraction of the raw number
   assert.equal(b.rows.some((r) => r.side === "Under"), false);
   // a higher weight trusts the estimate more; weight 0 is the price itself: never +EV at the ask
   assert.ok(run(mk(ask - 0.02, ask), { evWeight: 0.6 }).rows.find((r) => r.side === "Over").ev > over.ev);
   const w0 = run(mk(ask - 0.02, ask), { minEv: EV_RULES.minEv, evWeight: 0 }); assert.equal(w0.rows.length, 0); assert.ok(w0.excluded.belowMinEv >= 1);
+  assert.equal(run(mk(ask - 0.02, ask), { evWeight: undefined }).evWeight, 0.14);   // the Board default
   // 8 points under the estimate is not enough once blended
   const near = Math.round((est - 0.08) * 100) / 100;
   assert.equal(run(mk(near - 0.02, near), { minEv: EV_RULES.minEv }).rows.length, 0);

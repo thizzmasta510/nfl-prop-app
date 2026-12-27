@@ -8,7 +8,7 @@ import { decorateOpportunity } from "./nba_opportunity.js";
 import { decorateNflOpportunity } from "./nfl_opportunity.js";
 import { normalizeName as normName } from "./model.js";
 import { SNAPSHOT_SERIES, snapshotRungs, scoreRungs, summarizeReports, fitPriceWeight, nflWeekOf } from "./model_report.js";
-import { KALSHI_NBA_SERIES, parseKalshiMarket, eventDate, buildNbaBoard, EV_RULES } from "./nba_board.js";
+import { KALSHI_NBA_SERIES, parseKalshiMarket, eventDate, buildNbaBoard, EV_RULES, PRICE_WEIGHT } from "./nba_board.js";
 import { injuryIndex } from "./nba_injuries.js";
 import { KALSHI_NFL_SERIES, buildNflBoard } from "./nfl_board.js";
 import { userPrefix, isOwner, scopedBucket } from "./users.js";
@@ -282,13 +282,6 @@ async function snapshotKalshi(env) {
 // so a jump, or a gap between the live and backtest factor, can be told from a regime change).
 // One entry per "as of" date, written the first time a Board or Matrix computes it.
 const CORRECTION_LOG_KEY = "corrections/nba-points.json";
-// How much the +EV list trusts the estimate next to the Kalshi price, per sport; refit when the Model Report is opened.
-const EV_WEIGHT_KEY = "corrections/ev-weight.json";
-async function evWeightFor(env, sport) {
-  const w = await readJson(env.PROP_DATA, EV_WEIGHT_KEY, null);
-  const v = w && w[sport] && Number(w[sport].weight);
-  return Number.isFinite(v) && v >= 0 && v <= 0.6 ? v : EV_RULES.weight;
-}
 async function recordCorrection(env, c) {
   if (!c || !c.asOf || !Number.isFinite(c.factor)) return;
   try {
@@ -752,7 +745,7 @@ const app = {
       // points above the price, and set aside 15+ point gaps as likely data errors.
       const coinFlip = lo < 0.55 && !evList;
       const board = buildNbaBoard({ markets: km.markets, doc, ctx: nbaContextFor(doc), season, band: [lo, hi], limit: limitN,
-        minGap: coinFlip ? 0.05 : undefined, errorGap: coinFlip ? 0.15 : evList ? EV_RULES.errorGap : undefined, minEv: evList ? EV_RULES.minEv : undefined, evWeight: await evWeightFor(env, "nba"),
+        minGap: coinFlip ? 0.05 : undefined, errorGap: coinFlip ? 0.15 : evList ? EV_RULES.errorGap : undefined, minEv: evList ? EV_RULES.minEv : undefined, evWeight: PRICE_WEIGHT.nba,
         injuries: await nbaInjuries(env), sortBy: evList ? "ev" : ["model", "edge"].includes(q.get("sort")) ? q.get("sort") : "market",
         onePerPlayer: q.get("allRungs") !== "1", dnpRule: String(env.KALSHI_DNP_RULE || "no").trim() === "void" ? "void" : "no",
         rankBy: ["model", "proj"].includes(q.get("rank")) ? q.get("rank") : "hit" });
@@ -786,7 +779,7 @@ const app = {
       try { km = await kalshiNflMarkets(env, stat, date, q.get("refresh") === "1"); }
       catch (err) { return json({ error: "could not reach Kalshi", detail: String(err && err.message || err).slice(0, 120) }, 502, origin); }
       const board = buildNflBoard({ markets: km.markets, trend, weekly, band: [lo, hi], limit: limitN, minGap: lo < 0.55 && !evList ? 0.05 : undefined,
-        minEv: evList ? EV_RULES.minEv : undefined, errorGap: evList ? EV_RULES.errorGap : undefined, evWeight: await evWeightFor(env, "nfl"),
+        minEv: evList ? EV_RULES.minEv : undefined, errorGap: evList ? EV_RULES.errorGap : undefined, evWeight: PRICE_WEIGHT.nfl,
         sortBy: evList ? "ev" : ["market", "edge"].includes(q.get("sort")) ? q.get("sort") : "model", onePerPlayer: q.get("allRungs") !== "1",
         rankBy: ["model", "proj"].includes(q.get("rank")) ? q.get("rank") : "hit" });
       return json({ ...board, stat, date: km.date, availableDates: km.availableDates, games: km.games, marketsSeen: km.markets.length,
@@ -860,14 +853,13 @@ const app = {
           if (r && Array.isArray(r.rungs)) reports.push(r);
         }
       }
-      // Refit how much the estimate counts next to the Kalshi price, per sport, from these graded slates.
+      // What these graded slates would fit for the weight on the estimate. Shown only: the Boards use the fixed PRICE_WEIGHT.
       const bySport = {}, priceWeight = {};
       for (const sport of Object.keys(SNAPSHOT_SERIES)) {
         const reps = reports.filter((r) => r.sport === sport);
-        priceWeight[sport] = fitPriceWeight(reps);
-        bySport[sport] = summarizeReports(reps, { evWeight: priceWeight[sport].weight });
+        priceWeight[sport] = fitPriceWeight(reps, PRICE_WEIGHT[sport]);
+        bySport[sport] = summarizeReports(reps, { evWeight: PRICE_WEIGHT[sport] });
       }
-      if (sp === "all" && days >= 14) { try { await writeJson(env.PROP_DATA, EV_WEIGHT_KEY, { ...priceWeight, days, at: new Date().toISOString() }); } catch (e) { /* best-effort */ } }
       const byStat = {};
       for (const r of reports) (byStat[`${r.sport} ${r.stat}`] ||= []).push(r);
       const corrections = await readJson(env.PROP_DATA, CORRECTION_LOG_KEY, []);
@@ -1248,7 +1240,7 @@ const HTML = `<!doctype html>
     <details class="opts"><summary>More options</summary>
       <div class="tg-controls">
         <div><label>Game day (blank = next slate)</label><input id="nflbDate" type="date" style="width:150px"></div>
-        <div><label>Sort by</label><select id="nflbSort"><option value="model" selected>Model estimate</option><option value="market">Market price</option><option value="edge">Edge (model &divide; price)</option><option value="ev">EV after the fee</option></select></div>
+        <div><label>Sort by</label><select id="nflbSort"><option value="model" selected>Hit chance</option><option value="market">Market price</option><option value="edge">Edge (hit chance &divide; price)</option><option value="ev">EV after the fee</option></select></div>
         <div><label>Rows</label><input id="nflbLimit" type="number" value="15" style="width:60px"></div>
         <div><label class="chk"><input type="checkbox" id="nflbForce"> Fresh prices</label></div>
         <div><label class="chk" title="Track records the suggested limit price as what you paid, with no fee (maker)"><input type="checkbox" id="nflbLimitMode"> I use limit orders</label></div>
@@ -1258,7 +1250,7 @@ const HTML = `<!doctype html>
     <div id="nflbMeta"></div>
     <div id="nflbWrap" class="tablewrap"></div>
     <details class="how"><summary>How this list is built</summary>
-      <p class="hint">Each row is a Kalshi &ldquo;X or more&rdquo; rung (Over = X&minus;0.5; Under is the other side). A side is kept when its buy price is inside the band (in plus-money and coin-flip bands, only when the model is 5+ points above the price; in the +EV list, only when EV is 3% or more per dollar at the ask after Kalshi&#39;s fee, using the Kalshi price moved part of the way toward the estimate), the bid&ndash;ask spread is 14&cent; or less, the game has not kicked off and the model is not 10+ points below the market. One rung per player, stat and side. Sides where the model is 15+ points <i>above</i> the market are set aside as likely data errors. The model has not been shown to beat the market, so read these as most probable, not mispriced. NFL injuries are not loaded automatically: check Friday reports and inactives.</p>
+      <p class="hint">Each row is a Kalshi &ldquo;X or more&rdquo; rung (Over = X&minus;0.5; Under is the other side). A side is kept when its buy price is inside the band (in plus-money and coin-flip bands, only when the model is 5+ points above the price; in the +EV list, only when EV is 3% or more per dollar at the ask after Kalshi&#39;s fee, using the Kalshi price moved part of the way toward the estimate), the bid&ndash;ask spread is 14&cent; or less, the game has not kicked off and the model is not 10+ points below the market. One rung per player, stat and side. Sides where the model is 15+ points <i>above</i> the market are set aside as likely data errors. The model has not been shown to beat the market, so read these as most probable, not mispriced. <b>Hit %</b> is the Kalshi midpoint price; the number marked raw is the app&#39;s own estimate. NFL injuries are not loaded automatically: check Friday reports and inactives.</p>
       <div id="nflbNotes"></div>
     </details>
   </section>
@@ -1291,7 +1283,7 @@ const HTML = `<!doctype html>
         <div><label>Sort by</label><select id="nbbSort">
           <option value="market" selected>Market price (model as a veto)</option>
           <option value="model">Model estimate</option>
-          <option value="edge">Edge (model &divide; price)</option>
+          <option value="edge">Edge (hit chance &divide; price)</option>
           <option value="ev">EV after the fee</option></select></div>
         <div><label>Rows</label><input id="nbbLimit" type="number" value="15" style="width:60px"></div>
         <div><label class="chk"><input type="checkbox" id="nbbAllRungs"> Every rung</label></div>
@@ -1303,7 +1295,7 @@ const HTML = `<!doctype html>
     <div id="nbbMeta"></div>
     <div id="nbbWrap" class="tablewrap"></div>
     <details class="how"><summary>How this list is built</summary>
-      <p class="hint">A side is kept when its buy price is inside the band, the game has not started, the player is not Out or Doubtful, he has recent games and the model is not 10+ points below the market. One rung per player, stat and side. Sorted by market price by default, with the model as a check. In the 48&ndash;53% band (about +110 to &minus;115) a side is kept only if the model is 5+ points above the price; 15+ points above is set aside as a likely data error. Matchup ranks: pace (1 = fastest), defensive rating (1 = best defense) and what the opponent allows to his position (1 = least). <b>Hit %</b> is the estimate after a second pass over the player&#39;s last 40 games (how often he cleared this number, his longer-run rate) and his last-game minutes; it was the most accurate of the app&#39;s three estimates on three seasons of games, and it ranks the Board by default. The price bands are unchanged. Check lineups before tip-off.</p>
+      <p class="hint">A side is kept when its buy price is inside the band, the game has not started, the player is not Out or Doubtful, he has recent games and the model is not 10+ points below the market. One rung per player, stat and side. Sorted by market price by default, with the model as a check. In the 48&ndash;53% band (about +110 to &minus;115) a side is kept only if the model is 5+ points above the price; 15+ points above is set aside as a likely data error. Matchup ranks: pace (1 = fastest), defensive rating (1 = best defense) and what the opponent allows to his position (1 = least). <b>Hit %</b> is the Kalshi midpoint price moved a small way (14%, in log-odds) toward the app&#39;s estimate. The number marked raw is the estimate itself, which runs too high on picks far above the price. Check lineups before tip-off.</p>
       <div id="nbbNotes"></div>
     </details>
   </section>
@@ -1703,15 +1695,12 @@ function renderTrendGrid(g) {
 const OPP_FLAG = { below: ["&#10052; cold", "Cold: last 5 games, results below what his shots are usually worth. A description, not a prediction"],
   above: ["&#128293; hot", "Hot: last 5 games, results above what his shots are usually worth. A description, not a prediction"],
   "role-up": ["&#8593; role", "More shots per minute lately"], "role-down": ["&#8595; role", "Fewer shots per minute lately"] };
-// Model % on the Boards: bold when it is the estimate ranking this row (Rank by: Model, or a
-// market the projection doesn't cover); plain when the projection ranks it.
+// Hit chance on the Boards: the corrected chance in bold, then the raw estimate that ranked the row.
 function modelPct(r) {
-  const v = Number.isFinite(r.modelCurrent) ? r.modelCurrent : r.model;
-  if (r.rankedBy === "hit" && Number.isFinite(r.hitChance)) {
-    const tip = "Hit chance: the estimate after a second pass over his last " + (r.hit ? r.hit.games : 20) + " games" + (r.hit ? " (this side came in " + Math.round(r.hit.share * 100) + "% of them)" : "") + " and his last-game " + (r.hit && r.hit.lastVol !== undefined ? "volume" : "minutes") + ". This ranks the Board (Rank by: Hit chance).";
-    return "<b title='" + esc(tip) + "'>" + Math.round(r.hitChance * 100) + "%</b> <span class='hint' title='Model estimate'>(" + Math.round(v * 100) + ")</span>";
-  }
-  return r.rankedBy === "proj" ? "<span class='hint' style='font-weight:600'>" + Math.round(v * 100) + "%</span>" : "<b>" + Math.round(v * 100) + "%</b>";
+  const raw = Math.round(r.model * 100) + "%";
+  if (!Number.isFinite(r.fair)) return "<b>" + raw + "</b>";
+  const tip = "Hit chance: the Kalshi midpoint price, moved slightly toward the app's estimate for NBA. For NFL it is the midpoint price. The app's estimates have not beaten the price.";
+  return "<b title='" + esc(tip) + "'>" + Math.round(r.fair * 100) + "%</b> <span class='hint' title='Raw estimate, before the correction. Too high on most picks far above the price.'>(raw " + raw + ")</span>";
 }
 function oppCell(o, line, ranked) {
   if (!o) return "<span class='hint'>-</span>";
@@ -1764,11 +1753,12 @@ function dayLine(d, extra) {
     (d.availableDates && d.availableDates.length > 1 ? " &middot; other days: " + d.availableDates.filter(x => x !== d.date).map(esc).join(", ") : "") + (extra || "") + "</p>";
 }
 // Same order as the server: "edge" = model / price (return per dollar), best for plus-money bands.
+const shownPct = (r) => (Number.isFinite(r.fair) ? r.fair : r.model);
 function boardOrder(s) {
-  if (s === "ev") return (a, b) => b.ev - a.ev || b.model - a.model;
-  if (s === "edge") return (a, b) => b.model / b.market - a.model / a.market || b.model - a.model;
-  if (s === "model") return (a, b) => b.model - a.model || b.market - a.market;
-  return (a, b) => b.market - a.market || b.model - a.model;
+  if (s === "ev") return (a, b) => b.ev - a.ev || shownPct(b) - shownPct(a);
+  if (s === "edge") return (a, b) => shownPct(b) / b.market - shownPct(a) / a.market || shownPct(b) - shownPct(a);
+  if (s === "model") return (a, b) => shownPct(b) - shownPct(a) || b.market - a.market;
+  return (a, b) => b.market - a.market || shownPct(b) - shownPct(a);
 }
 // Picking a plus-money band switches the sort to Edge (ranking longshots by model just lists the shortest prices).
 for (const [band, sort] of [["nbbBand", "nbbSort"], ["nflbBand", "nflbSort"]]) {
@@ -1806,7 +1796,7 @@ async function loadNbaBoard() {
   if (!rows.length) {
     h += "<p class='hint' style='margin:12px'>Nothing in this band right now. Lines usually post the morning of the game; try another band or day.</p>";
   } else {
-    h += "<table class='tg'><tr><th></th><th>Player</th><th>Pick</th><th title='Buy price for this side'>Price</th><th title='Hit chance in bold when it ranks the Board, then the Model estimate. Both include his chance of playing. Not a pick.'>" + (rows.some(r => r.rankedBy === "hit") ? "Hit % (Model)" : "Model") + "</th>" + (rows.some(r => r.opportunity) ? "<th title='Opportunity projection (points and 3-pointers): projected minutes x shots per minute x shooting efficiency pulled toward the league average. Median (10th-90th percentile), then its chance for this side. Shown for comparison; picks and filters still use Model.'>Proj (range) &#9432;</th>" : "") + "<th>Game</th><th title='Opponent ranks: pace (1 = fastest), defensive rating (1 = best), allowed to his position (1 = least)'>Matchup</th><th>Last 10 at this number</th></tr>";
+    h += "<table class='tg'><tr><th></th><th>Player</th><th>Pick</th><th title='Buy price for this side'>Price</th><th title='Corrected hit chance in bold, then the raw estimate. Not a pick.'>" + "Hit % (raw)" + "</th>" + (rows.some(r => r.opportunity) ? "<th title='Opportunity projection (points and 3-pointers): projected minutes x shots per minute x shooting efficiency pulled toward the league average. Median (10th-90th percentile), then its chance for this side. Shown for comparison; picks and filters still use Model.'>Proj (range) &#9432;</th>" : "") + "<th>Game</th><th title='Opponent ranks: pace (1 = fastest), defensive rating (1 = best), allowed to his position (1 = least)'>Matchup</th><th>Last 10 at this number</th></tr>";
     const showOpp = rows.some(r => r.opportunity);
     rows.forEach((r, i) => {
       const c = r.context || {}, gm = r.game || {};
@@ -1865,9 +1855,10 @@ async function loadNflBoard() {
   BOARD.nfl = rows;
   const d = ok[0].data;
   meta.innerHTML += dayLine(d, d.scheduleIncluded ? "" : " &middot; <b>no schedule loaded, so kickoffs can't be checked</b>");
-  if (!rows.length) h += "<p class='hint' style='margin:12px'>Nothing in this band right now. Boards fill in during the week; try another band or day.</p>";
+  if (!rows.length && band === "ev") h += "<p class='hint' style='margin:12px'>There is no NFL +EV list. The app's NFL estimates have not added anything to the Kalshi price, so the price is used as the hit chance and nothing clears 3%.</p>";
+  else if (!rows.length) h += "<p class='hint' style='margin:12px'>Nothing in this band right now. Boards fill in during the week; try another band or day.</p>";
   else {
-    h += "<table class='tg'><tr><th></th><th>Player</th><th>Pick</th><th title='Buy price for this side'>Price</th><th title='Hit chance in bold when it ranks the row, then the Model estimate. Not a pick.'>" + (rows.some(r => r.rankedBy === "hit") ? "Hit % (Model)" : "Model") + "</th>" + (rows.some(r => r.opportunity) ? "<th title='Opportunity projection: targets / carries / pass attempts x his catch rate or yards per touch, pulled toward the league average for his role, with the game-script adjustment. Median (10th-90th percentile), then its chance for this side. Shown for comparison; picks and filters still use Model.'>Proj (range) &#9432;</th>" : "") + "<th>Game</th><th title='Opponent defensive rank, 1 = best'>Opp D</th><th title='His team&#39;s spread / game total, and how much that moved the projection'>Line</th><th>This season at this number</th></tr>";
+    h += "<table class='tg'><tr><th></th><th>Player</th><th>Pick</th><th title='Buy price for this side'>Price</th><th title='Corrected hit chance in bold, then the raw estimate. Not a pick.'>" + "Hit % (raw)" + "</th>" + (rows.some(r => r.opportunity) ? "<th title='Opportunity projection: targets / carries / pass attempts x his catch rate or yards per touch, pulled toward the league average for his role, with the game-script adjustment. Median (10th-90th percentile), then its chance for this side. Shown for comparison; picks and filters still use Model.'>Proj (range) &#9432;</th>" : "") + "<th>Game</th><th title='Opponent defensive rank, 1 = best'>Opp D</th><th title='His team&#39;s spread / game total, and how much that moved the projection'>Line</th><th>This season at this number</th></tr>";
     rows.forEach((r, i) => {
       const g = r.game || {};
       h += "<tr>" + trackCell("nfl", i) + "<td><b>" + esc(r.player) + "</b> <span class='hint'>" + esc(r.team || "") + " " + esc(r.position || "") + "</span></td>";
@@ -2132,7 +2123,7 @@ function renderReport(sm) {
     listRow("66-75%, Hit chance", L["66-75|hit"]) + listRow("Coin flip, Hit chance", L["coin|hit"]) +
     listRow("+EV list (blended with the price)", L["ev|hit"]) + listRow("+EV list, raw estimate", L["evraw|hit"]) + "</table>";
   const pw = sm.priceWeight || {};
-  h += "<p class='hint' style='margin:6px 12px'><b>Weight on the estimate next to the Kalshi price</b> (used by the +EV list; starts at 0.30 and is refit here from graded slates): " +
+  h += "<p class='hint' style='margin:6px 12px'><b>Weight on the estimate next to the Kalshi price</b> (the Boards use a fixed 0.14 for NBA and 0 for NFL; this is what the graded slates would suggest, for information only): " +
     ["nba", "nfl"].map(k => pw[k] ? k.toUpperCase() + " " + esc(pw[k].weight) + (pw[k].fitted === null ? " (no graded slates yet)" : " (fit " + esc(pw[k].fitted) + " on " + esc(pw[k].playerNights) + " player-nights)") : "").filter(Boolean).join(" &middot; ") + ".</p>";
   return h;
 }

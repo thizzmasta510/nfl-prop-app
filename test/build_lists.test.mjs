@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { selectLists, roleShifts, correctedChance, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
+import { selectLists as selectRaw, roleShifts, correctedChance, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
 import { gradeRows, summarize, normName, makeCloseFn } from "../scripts/ledger.mjs";
 const rules = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url)));
 const base = { team: "AAA", norm: "p", player: "P", side: "Over", line: 9.5, buy: 0.70, model: 0.80, ev: 0.05, hit: { games: 20, share: 0.8 }, vol: 100, injury: null, teammatesOut: [], game: { opp: "BBB", home: true, tip: "2026-12-24T00:00:00Z" } };
-const R = (o) => ({ ...base, ticker: "T" + Math.random(), ...o });
+const R = (o) => { const x = { ...base, ticker: "T" + Math.random(), ...o }; return "mid" in x ? x : { ...x, mid: x.buy - 0.005 }; };
+// The selection rules are tested on the raw model (weight 1) unless a test names a weight.
+const selectLists = (rows, ru, o) => selectRaw(rows, ru, { weight: 1, ...o });
 const now = Date.parse("2026-12-23T20:00:00Z");
 
 // odds
@@ -93,4 +95,16 @@ assert.deepEqual(po.probable.map((r) => r.ticker), ["hi", "lo"]);
 // an Under with a key teammate out stays on the probable list, labelled
 const pf = selectLists([R({ ticker: "pf", norm: "pf", side: "Under", teammatesOut: [{ name: "X", minutes: 30 }] })], rules, { nowMs: now, weight: 0.14 }).probable;
 assert.equal(pf.length, 1); assert.ok(pf[0].flag.includes("X"));
+// weight is required; weight 0 is the midpoint exactly, even at the ends; a row without a midpoint is dropped, not guessed
+assert.throws(() => selectRaw([], rules, { nowMs: now }), /weight/);
+for (const m of [0.0005, 0.3, 0.9995]) assert.equal(correctedChance(0.8, m, 0), m);
+assert.equal(correctedChance(0.8, null, 0.14), null); assert.equal(correctedChance(undefined, 0.5, 0.14), null);
+const nm = selectLists([R({ ticker: "nm", norm: "nm", mid: null })], rules, { nowMs: now, weight: 0.14 });
+assert.equal(nm.probable.length, 0); assert.equal(nm.dropped[0].reason, "no midpoint price or model value");
+// no +EV list at weight 0, with no fee and no spread, even if the EV minimum were 0
+const free = { ...rules, fee: 0, ev: { ...rules.ev, minEv: 0 } };
+assert.equal(selectLists([R({ ticker: "z0", norm: "z0", buy: 0.5, mid: 0.5, model: 0.6 })], free, { nowMs: now, weight: 0 }).ev.length, 0);
+// the app and the lists use the same fixed weights
+const { PRICE_WEIGHT } = await import("../src/nba_board.js");
+assert.deepEqual({ NBA: PRICE_WEIGHT.nba, NFL: PRICE_WEIGHT.nfl }, rules.modelWeight);
 console.log("build_lists + ledger tests passed");
