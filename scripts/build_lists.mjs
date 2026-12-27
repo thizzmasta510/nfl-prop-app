@@ -48,11 +48,16 @@ export function roleShifts(quotes, games, rule) {
   return out;
 }
 
+// Corrected hit chance: start at the Kalshi mid and move only `w` of the way (log-odds) toward the model.
+// w = 0 is the price itself, w = 1 is the raw model. Weights per sport: rules.modelWeight.
+const lgt = (p) => { const q = Math.min(0.999, Math.max(0.001, p)); return Math.log(q / (1 - q)); };
+export const correctedChance = (model, mid, w) => (w === 1 ? model : 1 / (1 + Math.exp(-(lgt(mid) + w * (lgt(model) - lgt(mid))))));
+
 // Pure selection step: rows in, lists out. Tested by test/build_lists.test.mjs.
 const teamsKey = (a, b) => [a, b].sort().join("-");
 const gameKeyOf = (g) => { const m = String(g || "").split(" @ "); return m.length === 2 ? teamsKey(m[0], m[1]) : ""; };
 const tipOf = (r) => r.game?.tip ?? r.game?.kickoff ?? null;
-export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], maxHoursToTip = null } = {}) {
+export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], maxHoursToTip = null, weight = 1 } = {}) {
   const doneGames = new Set(logged.map((r) => gameKeyOf(r.game)));
   const c = rules.common, fee = rules.fee;
   const out = { probable: [], ev: [], dropped: [] };
@@ -60,11 +65,13 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     const v = verified[r.ticker];
     const buy = v ?? r.buy;
     const model = r.model;
-    const ev = v != null ? evAt(recoverEst(r.buy, r.ev, fee), v, fee) : r.ev;
+    // With a live price the mid moves by the same amount as the ask.
+    const mid = Math.min(0.99, Math.max(0.01, (r.mid ?? r.buy) + (buy - r.buy)));
+    const fair = correctedChance(model, mid, weight), ev = evAt(fair, buy, fee);
     // Receiving yards carry no "hit" block from the NFL board; use the season log (same meaning: share of games on this side).
     let hit = r.hit;
     if (!hit && Array.isArray(r.log) && r.log.length) hit = { games: r.log.length, share: r.log.filter((x) => (r.side === "Over" ? x > r.line : x < r.line)).length / r.log.length };
-    return { ...r, hit, buy, ev, evRaw: evAt(model, buy, fee), verified: v != null, snapBuy: r.buy };
+    return { ...r, hit, buy, fair, ev, evRaw: evAt(model, buy, fee), verified: v != null, snapBuy: r.buy };
   });
   const why = (r, reason) => out.dropped.push({ player: r.player, ticker: r.ticker, side: r.side, line: r.line, buy: r.buy, reason });
   const flagOf = (r) => {
@@ -96,12 +103,11 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
       if (!cond(r)) continue;
       const why1 = common(r, name); if (why1) { why(r, why1); continue; }
       r.flag = flagOf(r);
-      if (name === "probable" && r.flag) { why(r, r.flag + " (probable list drops these)"); continue; }
       const k = r.norm + "|" + (r.game?.opp ?? "");
       const cur = best.get(k);
       if (!cur || rank(r) > rank(cur)) best.set(k, r);
     }
-    const sorted = [...best.values()].sort((a, b) => (a.flag ? 1 : 0) - (b.flag ? 1 : 0) || rank(b) - rank(a));
+    const sorted = [...best.values()].sort((a, b) => (name === "ev" ? (a.flag ? 1 : 0) - (b.flag ? 1 : 0) : 0) || rank(b) - rank(a));
     const perGame = new Map(), keep = [];
     for (const r of sorted) {
       const g = [r.team, r.game?.opp].sort().join("-"), n = perGame.get(g) || 0;
@@ -111,7 +117,7 @@ export function selectLists(rows, rules, { nowMs, verified = {}, logged = [], ma
     return keep.slice(0, Math.max(0, rules[name].size - logged.filter((r) => r.list === name).length));
   };
   const pb = rules.probable.band, eb = rules.ev.band;
-  out.probable = pickList("probable", (r) => r.buy >= pb[0] - 1e-9 && r.buy <= pb[1] + 1e-9, (r) => r.model);
+  out.probable = pickList("probable", (r) => r.buy >= pb[0] - 1e-9 && r.buy <= pb[1] + 1e-9, (r) => r.fair);
   out.ev = pickList("ev", (r) => r.buy >= eb[0] - 1e-9 && r.buy <= eb[1] + 1e-9 && r.ev >= rules.ev.minEv, (r) => r.ev);
   // "filtered" side-by-side variant: the same EV list minus Overs under 45c and gaps of 25+
   out.ev.forEach((r) => { r.filtered = !(r.side === "Over" && r.buy < rules.filtered.minOverPrice); });
@@ -167,7 +173,7 @@ export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVers
   const mk = (r, list) => ({
     id: `${date}|${sport}|${list}|${r.ticker}`, date, sport, type: "prop", list, player: r.player, team: r.team,
     game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: tipOf(r),
-    market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), ev: +r.ev.toFixed(4), evRaw: +r.evRaw.toFixed(4), ticker: r.ticker,
+    market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), fair: +r.fair.toFixed(4), ev: +r.ev.toFixed(4), evRaw: +r.evRaw.toFixed(4), ticker: r.ticker,
     week: r.week ?? null, flag: r.flag || "", counted: true, result: null, value: null, filtered: list === "ev" ? r.filtered : null,
     snapshot, snapshotAt, rulesVersion, verified: !!r.verified,
   });
@@ -175,11 +181,11 @@ export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVers
 }
 // Readable list for the whole day, from ledger rows (so it always equals what is on record).
 export function toMarkdown(rows, { sport, date }, notes = []) {
-  const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Ordered by hit chance; flagged picks last.", "", ...notes.map((n) => `- ${n}`), ""];
+  const L = [`# ${sport} lists ${date}`, "", "Odds are American, fee ignored. Hit chance = the Kalshi price, moved slightly toward the model for NBA; for NFL it is the price. No list here has been shown to beat its price.", "", ...notes.map((n) => `- ${n}`), ""];
   for (const [t, list] of [["Probable (66-75c)", "probable"], ["+EV (30-65c)", "ev"]]) {
-    const rs = rows.filter((r) => r.list === list).sort((a, b) => (a.flag ? 1 : 0) - (b.flag ? 1 : 0) || b.model - a.model);
-    L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|");
-    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${String(r.market).replace("_", " ")} | ${r.team} | ${r.game} | ${fmtTipET(r.tip)} | ${Math.round(r.ask * 100)}c | ${americanOdds(r.ask)} | ${Math.round(r.model * 100)}% | ${(r.ev * 100).toFixed(1)}% | ${[r.flag, r.roleChange ? "ROLE CHANGED: " + r.roleChange : "", r.filtered === false ? "dropped by the filtered list" : ""].filter(Boolean).join("; ")} |`));
+    const rs = rows.filter((r) => r.list === list).sort((a, b) => (list === "ev" ? (a.flag ? 1 : 0) - (b.flag ? 1 : 0) : 0) || (b.fair ?? b.model) - (a.fair ?? a.model));
+    L.push(`## ${t}: ${rs.length}`, "", "| # | Pick | Team | Game | Tip ET | Buy | Odds | Hit chance | Raw model | EV | Note |", "|---|---|---|---|---|---|---|---|---|---|---|");
+    rs.forEach((r, i) => L.push(`| ${i + 1} | ${r.player} ${r.side} ${r.line} ${String(r.market).replace("_", " ")} | ${r.team} | ${r.game} | ${fmtTipET(r.tip)} | ${Math.round(r.ask * 100)}c | ${americanOdds(r.ask)} | ${r.fair == null ? "-" : Math.round(r.fair * 100) + "%"} | ${Math.round(r.model * 100)}% | ${(r.ev * 100).toFixed(1)}% | ${[r.flag, r.roleChange ? "ROLE CHANGED: " + r.roleChange : "", r.filtered === false ? "dropped by the filtered list" : ""].filter(Boolean).join("; ")} |`));
     L.push("");
   }
   return L.join("\n") + "\n";
@@ -198,7 +204,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const lp = arg("ledger"), have = lp ? readLedger(lp) : [];
   const today = (rs) => rs.filter((r) => r.date === date && r.sport === sport && r.type === "prop");
   const built = await (sport === "NBA" ? buildNba : buildNfl)(snap, date, { nowMs });
-  const sel = selectLists(built.rows, rules, { nowMs, verified, logged: today(have), maxHoursToTip: process.argv.includes("--window") ? rules.common.maxHoursToTip : null });
+  const weight = rules.modelWeight?.[sport];
+  if (!(weight >= 0 && weight <= 1)) { console.error(`rules.modelWeight.${sport} is missing or not between 0 and 1`); process.exit(1); }
+  if (weight === 0) (built.notes ||= []).push(`${sport} has no +EV list: the model has not added anything to the price, so the price is used as the hit chance.`);
+  const sel = selectLists(built.rows, rules, { weight, nowMs, verified, logged: today(have), maxHoursToTip: process.argv.includes("--window") ? rules.common.maxHoursToTip : null });
   const meta = { sport, date, snapshot: man.takenAt.slice(11, 16).replace(":", "") + "Z", snapshotAt: man.takenAt, rulesVersion: rules.version };
   const skipped = new Map(); for (const d of sel.dropped) if (d.reason.startsWith("role change")) skipped.set(d.player, d.reason.slice(13));
   if (skipped.size) (built.notes ||= []).push("Skipped because the role looks changed: " + [...skipped].map(([p, t]) => `${p} (${t})`).join("; "));

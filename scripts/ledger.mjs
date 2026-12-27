@@ -87,6 +87,8 @@ export function summarize(rows) {
     out.brierPrice = priced.reduce((s, r) => s + (r.ask - y(r)) ** 2, 0) / priced.length;
     const mod = priced.filter((r) => r.model != null);
     if (mod.length) out.brierModel = mod.reduce((s, r) => s + (r.model - y(r)) ** 2, 0) / mod.length;
+    const fr = priced.filter((r) => r.fair != null);   // rows since rules 2026-12-26.1
+    if (fr.length) out.brierFair = [fr.length, fr.reduce((s, r) => s + (r.fair - y(r)) ** 2, 0) / fr.length, fr.reduce((s, r) => s + (r.ask - y(r)) ** 2, 0) / fr.length];
     out.ci = clusteredCI(priced);
   }
   return out;
@@ -128,13 +130,14 @@ export function report(rows, baseline, closeFn, holdoutMd) {
     const sp = rows.filter((r) => r.counted && r.type !== "prop"), sw = sp.filter((r) => r.result === "W").length, sl = sp.filter((r) => r.result === "L").length;
     L.push(`- NFL spreads/totals (separate): ${baseline.nfl_spreads_totals[0] + sw}-${baseline.nfl_spreads_totals[1] + sl}`, "");
   }
-  L.push("## Edge by list (ledger rows with a price; includes pre-ledger research rows)", "", "Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better; model vs price tells you if the model adds anything.", "",
+  L.push("## Edge by list (ledger rows with a price; includes pre-ledger research rows)", "", "Edge = hit rate minus average buy price. Interval resamples whole games. Brier: lower is better. The model column is the raw model.", "",
     "| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|");
   for (const [n, f] of groups) L.push(line(n, summarize(props.filter(f))));
   L.push("", "### Side by side: +EV clean vs flagged (Under with a 20+ minute teammate out), and all vs filtered (no Overs under 45c)", "");
   L.push("| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|");
   L.push(line("+EV clean", summarize(props.filter((r) => r.list === "ev" && !r.flag))), line("+EV flagged", summarize(props.filter((r) => r.list === "ev" && r.flag))),
     line("+EV all", summarize(props.filter((r) => r.list === "ev"))), line("+EV filtered", summarize(props.filter((r) => r.list === "ev" && !(r.side === "Over" && r.ask < 0.45)))));
+  for (const sport of ["NBA", "NFL"]) { const f = summarize(props.filter((r) => r.sport === sport)).brierFair; if (f) L.push("", `Corrected hit chance, ${sport}: Brier ${f[1].toFixed(3)} against ${f[2].toFixed(3)} for the price, on ${f[0]} picks.`); }
   const rc = props.filter((r) => r.roleChange);
   if (rc.length) L.push("", "### Picks marked \"role changed\" (still counted in the record)", "", "| List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |", "|---|---|---|---|---|---|---|---|---|", line("Role changed", summarize(rc)));
   // The holdout is graded by scripts/grade_nba.mjs on every board candidate, with EV from the raw model. Ledger "ev" is the

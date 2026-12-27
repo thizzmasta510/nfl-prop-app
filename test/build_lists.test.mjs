@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { selectLists, roleShifts, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
+import { selectLists, roleShifts, correctedChance, evAt, recoverEst, americanOdds } from "../scripts/build_lists.mjs";
 import { gradeRows, summarize, normName, makeCloseFn } from "../scripts/ledger.mjs";
 const rules = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url)));
 const base = { team: "AAA", norm: "p", player: "P", side: "Over", line: 9.5, buy: 0.70, model: 0.80, ev: 0.05, hit: { games: 20, share: 0.8 }, vol: 100, injury: null, teammatesOut: [], game: { opp: "BBB", home: true, tip: "2026-12-24T00:00:00Z" } };
@@ -31,9 +31,9 @@ const cl = R({ ticker: "k", norm: "k", buy: 0.5, model: 0.6, ev: 0.05, game: { o
 s = selectLists([fl, cl], rules, { nowMs: now }); assert.deepEqual(s.ev.map((r) => r.ticker), ["k", "f"]);
 // verified price overrides snapshot price and EV falls
 s = selectLists([R({ ticker: "x", norm: "x", buy: 0.50, model: 0.70, ev: 0.10 })], rules, { nowMs: now, verified: { x: 0.52 } });
-assert.equal(s.ev[0].buy, 0.52); assert.ok(s.ev[0].ev < 0.10 && s.ev[0].verified);
+assert.equal(s.ev[0].buy, 0.52); assert.ok(Math.abs(s.ev[0].ev - evAt(0.70, 0.52)) < 1e-9 && s.ev[0].verified);
 // a price that moves EV under 3% drops the pick
-s = selectLists([R({ ticker: "x", norm: "x", buy: 0.50, model: 0.70, ev: 0.10 })], rules, { nowMs: now, verified: { x: 0.60 } });
+s = selectLists([R({ ticker: "x", norm: "x", buy: 0.50, model: 0.62, ev: 0.10 })], rules, { nowMs: now, verified: { x: 0.60 } });
 assert.equal(s.ev.length, 0);
 
 // grading
@@ -83,4 +83,14 @@ const rs = roleShifts([q("lead", "rushing_yards", 60), q("lead", "rushing_yards"
 assert.deepEqual([...rs.keys()].sort(), ["faded", "lead", "qb"]); assert.ok(rs.get("lead").up && !rs.get("lead").down && rs.get("faded").down);
 const rl = (side) => selectLists([R({ ticker: "rc", norm: "lead", side, roleShift: rs.get("lead") })], rules, { nowMs: now }).probable.length;
 assert.equal(rl("Under"), 0); assert.equal(rl("Over"), 1);
+// corrected hit chance: 0 = price, 1 = model, 0.14 = small nudge; EV and the probable order use it
+assert.ok(Math.abs(correctedChance(0.84, 0.72, 0) - 0.72) < 1e-9); assert.equal(correctedChance(0.84, 0.72, 1), 0.84);
+assert.ok(Math.abs(correctedChance(0.84, 0.72, 0.14) - 0.74) < 0.002);
+const ew = (weight) => selectLists([R({ ticker: "w", norm: "w", buy: 0.40, mid: 0.395, model: 0.60 })], rules, { nowMs: now, weight }).ev.length;
+assert.equal(ew(0), 0); assert.equal(ew(1), 1);
+const po = selectLists([R({ ticker: "lo", norm: "lo", buy: 0.67, mid: 0.665, model: 0.86 }), R({ ticker: "hi", norm: "hi", buy: 0.75, mid: 0.745, model: 0.76 })], rules, { nowMs: now, weight: 0.14 });
+assert.deepEqual(po.probable.map((r) => r.ticker), ["hi", "lo"]);
+// an Under with a key teammate out stays on the probable list, labelled
+const pf = selectLists([R({ ticker: "pf", norm: "pf", side: "Under", teammatesOut: [{ name: "X", minutes: 30 }] })], rules, { nowMs: now, weight: 0.14 }).probable;
+assert.equal(pf.length, 1); assert.ok(pf[0].flag.includes("X"));
 console.log("build_lists + ledger tests passed");

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-24.1",
+  "version": "2026-12-26.1",
   "fee": 0.07,
   "common": {
     "minVolume": 30,
@@ -50,5 +50,9 @@
       "receptions": 1.5,
       "carries": 4
     }
+  },
+  "modelWeight": {
+    "NBA": 0.14,
+    "NFL": 0
   }
 }
