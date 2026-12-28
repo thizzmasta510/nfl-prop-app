@@ -1,14 +1,14 @@
 # Results report
 
-Rows: 137 (graded 78, pending 58).
+Rows: 150 (graded 93, pending 55).
 
 ## Running record (baseline + ledger rows after it)
 
 Baseline through 2026-12-21 (rebuilt from chat history), plus ledger rows marked counted.
 
-- NBA props since Oct 31: 170-107 (61.4%)
+- NBA props since Oct 31: 171-107 (61.5%)
 - NFL props since Week 5: 153-90 (63.0%)
-- Combined: 323-197 (62.1%)
+- Combined: 324-197 (62.2%)
 
 - NFL spreads/totals (separate): 18-11
 
@@ -19,22 +19,24 @@ The priced lists replaced the probable lists on 2026-12-26. They are graded here
 | List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |
 |---|---|---|---|---|---|---|---|---|
 | NBA probable | 30-11 | 73.2% | 71.6% | +1.6 | -9.7 to +13.8 | 0.4% | 0.221 | 0.197 |
-| NBA +EV | 12-19 (1v) | 38.7% | 52.5% | -13.7 | -27.7 to -0.1 | -27.1% | 0.343 | 0.270 |
+| NBA +EV | 13-19 (1v) | 40.6% | 51.9% | -11.2 | -25.6 to +3.3 | -20.4% | 0.338 | 0.275 |
 | NFL probable | 2-1 | 66.7% | 72.7% | -6.0 | - | -11.8% | 0.279 | 0.208 |
 | NFL +EV | 1-2 | 33.3% | 56.3% | -23.0 | - | -51.8% | 0.375 | 0.225 |
-| NBA priced 50-66c (reference) | 0 | - | - | - | - | - | - | - |
-| NBA priced 67-75c, before 2026-12-27.1 (reference) | 0 | - | - | - | - | - | - | - |
-| NFL priced 50-66c (reference) | 0 | - | - | - | - | - | - | - |
-| NFL priced 67-75c, before 2026-12-27.1 (reference) | 0 | - | - | - | - | - | - | - |
+| NBA priced 60-75c (reference) | 0 | - | - | - | - | - | - | - |
+| NBA priced 66-75c (reference) | 11-3 (1v) | 78.6% | 72.9% | +5.7 | -8.7 to +27.0 | 5.9% | 0.176 | 0.171 |
+| NFL priced 60-75c (reference) | 0 | - | - | - | - | - | - | - |
+| NFL priced 66-75c (reference) | 0 | - | - | - | - | - | - | - |
 
 ### Side by side: +EV clean vs flagged (Under with a 20+ minute teammate out), and all vs filtered (no Overs under 45c)
 
 | List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |
 |---|---|---|---|---|---|---|---|---|
 | +EV clean | 8-12 | 40.0% | 55.6% | -15.6 | -34.0 to +2.6 | -30.8% | 0.339 | 0.267 |
-| +EV flagged | 5-9 (1v) | 35.7% | 48.7% | -13.0 | -37.3 to +6.5 | -27.2% | 0.356 | 0.264 |
-| +EV all | 13-21 (1v) | 38.2% | 52.8% | -14.6 | -26.8 to -1.5 | -29.3% | 0.346 | 0.266 |
-| +EV filtered | 13-20 (1v) | 39.4% | 53.1% | -13.7 | -26.1 to -0.3 | -27.0% | 0.345 | 0.268 |
+| +EV flagged | 6-9 (1v) | 40.0% | 47.7% | -7.7 | -32.4 to +14.3 | -12.7% | 0.343 | 0.275 |
+| +EV all | 14-21 (1v) | 40.0% | 52.3% | -12.3 | -25.2 to +1.4 | -23.1% | 0.341 | 0.271 |
+| +EV filtered | 14-20 (1v) | 41.2% | 52.5% | -11.3 | -24.4 to +2.5 | -20.7% | 0.339 | 0.273 |
+
+Corrected hit chance, NBA: Brier 0.187 against 0.189 for the price, on 15 picks.
 
 ### Picks marked "role changed" (still counted in the record)
 
@@ -48,10 +50,10 @@ Holdout days: 2026-12-15 onward. Screens: price 30-65c, model gap under 25 pts, 
 
 | Group | Picks | Hit | Price | Edge | 95% interval (pts) | ROI |
 |---|---|---|---|---|---|---|
-| EV 15%+ | 38 | 63.2% | 56.3% | +6.9 pts | -8.8 to 22.6 | 6.3% |
-| EV 3-15% (comparison) | 80 | 56.3% | 59.2% | -2.9 pts | -12.5 to 6.7 | -8.2% |
+| EV 15%+ | 39 | 64.1% | 56.3% | +7.8 pts | -7.6 to 23.2 | 8.0% |
+| EV 3-15% (comparison) | 85 | 55.3% | 59.1% | -3.8 pts | -13.3 to 5.7 | -9.5% |
 
-**Not settled yet (38 of 150 picks).**
+**Not settled yet (39 of 150 picks).**
 
 Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts on roughly 70 picks (interval about +/-10), same sign in both halves.
 
@@ -65,7 +67,7 @@ Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts
 
 ## Closing-line value
 
-61 picks with a later price: average ask moved -0.1 pts from list time to the last snapshot before tip. Positive = the market moved toward our side.
+93 picks with a later price: average ask moved -0.0 pts from list time to the last snapshot before tip. Positive = the market moved toward our side.
 
 ## Calendar (daily record, props, counted rows only)
 
@@ -73,3 +75,4 @@ Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts
 - 2026-12-24: 3-3
 - 2026-12-25: 10-9 (17 pending/void)
 - 2026-12-26: 17-6 (12 pending/void)
+- 2026-12-27: 1-0
