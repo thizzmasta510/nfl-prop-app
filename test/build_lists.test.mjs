@@ -116,4 +116,5 @@ const live = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.m
 assert.ok(lo < hi && live[0] > 0 && live[1] < 1);
 const inBand = [lo - 1, lo, hi, hi + 1].filter((c) => selectRaw([R({ ticker: "b" + c, norm: "b" + c, buy: c / 100 })], { ...rules, priced: { ...rules.priced, band: live } }, { nowMs: now, weight: 0 }).priced.length);
 assert.deepEqual(inBand, [lo, hi]);
+assert.deepEqual(live, [0.60, 0.75]);   // locked by the user on 2026-12-28: -300 to -150
 console.log("build_lists + ledger tests passed");
