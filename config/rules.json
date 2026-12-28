@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-28.1",
+  "version": "2026-12-28.2",
   "fee": 0.07,
   "common": {
     "minVolume": 30,
@@ -16,8 +16,8 @@
   },
   "priced": {
     "band": [
-      0.66,
-      0.75
+      0.5,
+      0.6667
     ],
     "size": 15
   },
@@ -36,7 +36,7 @@
     "minMinutes": 20,
     "side": "Under"
   },
-  "notes": "priced = reference table of lines priced 66-75c, not picks: no raw-model filter, ranked by corrected hit chance, not counted in the record. minModel, maxBelowPrice and maxAbovePrice apply to the +EV list only and use the raw model. minShare = share of the player's logged games (NBA up to 40, NFL this season) on this side of the line, NOT last 10. Automatic runs log a game only within maxHoursToTip of its start; each game is logged once.",
+  "notes": "priced = reference table of lines in the priced.band range (now -200 to -100, 50c to 66.67c), not picks: no raw-model filter, ranked by corrected hit chance, not counted in the record. minModel, maxBelowPrice and maxAbovePrice apply to the +EV list only and use the raw model. minShare = share of the player's logged games (NBA up to 40, NFL this season) on this side of the line, NOT last 10. Automatic runs log a game only within maxHoursToTip of its start; each game is logged once.",
   "roleChange": {
     "ratio": 2,
     "games": 4,

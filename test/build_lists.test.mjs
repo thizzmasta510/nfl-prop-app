@@ -111,8 +111,9 @@ assert.deepEqual({ NBA: PRICE_WEIGHT.nba, NFL: PRICE_WEIGHT.nfl }, rules.modelWe
 // reference rows are graded but never enter the running record; +EV rows do
 const lr = toLedgerRows({ priced: [{ ...R({ ticker: "p1" }), fair: 0.7, evRaw: 0.1 }], ev: [{ ...R({ ticker: "e1" }), fair: 0.7, evRaw: 0.1 }] }, { sport: "NBA", date: "2026-12-27" });
 assert.deepEqual(lr.map((r) => [r.list, r.counted]), [["priced", false], ["ev", true]]);
-// the live priced band is 66-75c: 66c and 75c are in, 65c and 76c are out
-const bandOf = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url))).priced.band;
-const inBand = [0.65, 0.66, 0.75, 0.76].filter((p, i) => selectRaw([R({ ticker: "b" + i, norm: "b" + i, buy: p })], { ...rules, priced: { ...rules.priced, band: bandOf } }, { nowMs: now, weight: 0 }).priced.length);
-assert.deepEqual(inBand, [0.66, 0.75]);
+// the live priced band keeps prices at its edges and drops the cent outside them, whatever the band is
+const live = JSON.parse(fs.readFileSync(new URL("../config/rules.json", import.meta.url))).priced.band, lo = Math.ceil(live[0] * 100 - 1e-6), hi = Math.floor(live[1] * 100 + 1e-6);
+assert.ok(lo < hi && live[0] > 0 && live[1] < 1);
+const inBand = [lo - 1, lo, hi, hi + 1].filter((c) => selectRaw([R({ ticker: "b" + c, norm: "b" + c, buy: c / 100 })], { ...rules, priced: { ...rules.priced, band: live } }, { nowMs: now, weight: 0 }).priced.length);
+assert.deepEqual(inBand, [lo, hi]);
 console.log("build_lists + ledger tests passed");

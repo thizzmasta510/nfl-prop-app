@@ -117,9 +117,10 @@ export function clvStats(rows, closeFn) {
 export function report(rows, baseline, closeFn, holdoutMd) {
   const L = [];
   const props = rows.filter((r) => r.type === "prop");
+  const bandOf = (r) => r.band || "66-75c";   // rows logged before 2026-12-28.2 were all 66-75c
   const groups = [["NBA probable", (r) => r.sport === "NBA" && r.list === "probable"], ["NBA +EV", (r) => r.sport === "NBA" && r.list === "ev"],
     ["NFL probable", (r) => r.sport === "NFL" && r.list === "probable"], ["NFL +EV", (r) => r.sport === "NFL" && r.list === "ev"],
-    ...["NBA", "NFL"].flatMap((sp) => [["66-75c", false], ["50-66c, rules 2026-12-27.1 only", true]].map(([n, wide]) => [`${sp} priced ${n} (reference)`, (r) => r.sport === sp && r.list === "priced" && (r.rulesVersion === "2026-12-27.1") === wide]))];
+    ...["NBA", "NFL"].flatMap((sp) => [...new Set(props.filter((r) => r.list === "priced").map(bandOf))].sort().map((b) => [`${sp} priced ${b} (reference)`, (r) => r.sport === sp && r.list === "priced" && bandOf(r) === b]))];
   L.push("# Results report", "", `Rows: ${rows.length} (graded ${rows.filter((r) => r.result === "W" || r.result === "L").length}, pending ${rows.filter((r) => !r.result).length}).`, "");
   L.push("## Running record (baseline + ledger rows after it)", "");
   if (baseline) {

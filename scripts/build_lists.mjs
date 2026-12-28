@@ -174,12 +174,12 @@ async function buildNfl(snap, date, { nowMs }) {
 }
 
 const fmtTipET = (iso) => { if (!iso) return ""; return new Date(iso).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
-export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVersion }) {
+export function toLedgerRows(sel, { sport, date, snapshot, snapshotAt, rulesVersion, band }) {
   const mk = (r, list) => ({
     id: `${date}|${sport}|${list}|${r.ticker}`, date, sport, type: "prop", list, player: r.player, team: r.team,
     game: r.game ? (r.game.home ? `${r.game.opp} @ ${r.team}` : `${r.team} @ ${r.game.opp}`) : null, tip: tipOf(r),
     market: r.market, side: r.side, line: r.line, ask: r.buy, model: +r.model.toFixed(4), fair: +r.fair.toFixed(4), ev: +r.ev.toFixed(4), evRaw: +r.evRaw.toFixed(4), ticker: r.ticker,
-    week: r.week ?? null, flag: r.flag || "", counted: list !== "priced", result: null, value: null, filtered: list === "ev" ? r.filtered : null,
+    week: r.week ?? null, flag: r.flag || "", counted: list !== "priced", ...(list === "priced" && band ? { band } : {}), result: null, value: null, filtered: list === "ev" ? r.filtered : null,
     snapshot, snapshotAt, rulesVersion, verified: !!r.verified,
   });
   return [...sel.priced.map((r) => mk(r, "priced")), ...sel.ev.map((r) => mk(r, "ev"))];
@@ -214,7 +214,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!(weight >= 0 && weight <= 1)) { console.error(`rules.modelWeight.${sport} is missing or not between 0 and 1`); process.exit(1); }
   if (weight === 0) (built.notes ||= []).push(`${sport} has no +EV list: the model has not added anything to the price, so the price is used as the hit chance.`);
   const sel = selectLists(built.rows, rules, { weight, nowMs, verified, logged: today(have), maxHoursToTip: process.argv.includes("--window") ? rules.common.maxHoursToTip : null });
-  const meta = { sport, date, snapshot: man.takenAt.slice(11, 16).replace(":", "") + "Z", snapshotAt: man.takenAt, rulesVersion: rules.version };
+  const meta = { sport, date, snapshot: man.takenAt.slice(11, 16).replace(":", "") + "Z", snapshotAt: man.takenAt, rulesVersion: rules.version, band: rules.priced.band.map((p) => Math.floor(p * 100 + 1e-6)).join("-") + "c" };
   const skipped = new Map(); for (const d of sel.dropped) if (d.reason.startsWith("role change")) skipped.set(d.player, d.reason.slice(13));
   if (skipped.size) (built.notes ||= []).push("Skipped because the role looks changed: " + [...skipped].map(([p, t]) => `${p} (${t})`).join("; "));
   const ids = new Set(have.map((r) => r.id)), nu = toLedgerRows(sel, meta).filter((r) => !ids.has(r.id));
