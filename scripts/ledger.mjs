@@ -119,7 +119,7 @@ export function report(rows, baseline, closeFn, holdoutMd) {
   const props = rows.filter((r) => r.type === "prop");
   const groups = [["NBA probable", (r) => r.sport === "NBA" && r.list === "probable"], ["NBA +EV", (r) => r.sport === "NBA" && r.list === "ev"],
     ["NFL probable", (r) => r.sport === "NFL" && r.list === "probable"], ["NFL +EV", (r) => r.sport === "NFL" && r.list === "ev"],
-    ...["NBA", "NFL"].flatMap((sp) => [["50-66c", (a) => a <= 0.6667], ["67-75c, before 2026-12-27.1", (a) => a > 0.6667]].map(([n, ok]) => [`${sp} priced ${n} (reference)`, (r) => r.sport === sp && r.list === "priced" && ok(r.ask)]))];
+    ...["NBA", "NFL"].flatMap((sp) => [["66-75c", false], ["50-66c, rules 2026-12-27.1 only", true]].map(([n, wide]) => [`${sp} priced ${n} (reference)`, (r) => r.sport === sp && r.list === "priced" && (r.rulesVersion === "2026-12-27.1") === wide]))];
   L.push("# Results report", "", `Rows: ${rows.length} (graded ${rows.filter((r) => r.result === "W" || r.result === "L").length}, pending ${rows.filter((r) => !r.result).length}).`, "");
   L.push("## Running record (baseline + ledger rows after it)", "");
   if (baseline) {
