@@ -1,6 +1,6 @@
 # Results report
 
-Rows: 168 (graded 151, pending 15).
+Rows: 183 (graded 166, pending 15).
 
 ## Running record (baseline + ledger rows after it)
 
@@ -22,7 +22,7 @@ The priced lists replaced the probable lists on 2026-12-26. They are graded here
 | NBA +EV | 13-19 (1v) | 40.6% | 51.9% | -11.2 | -25.6 to +3.3 | -20.4% | 0.338 | 0.275 |
 | NFL probable | 9-9 | 50.0% | 72.2% | -22.2 | -38.7 to -0.4 | -33.2% | 0.377 | 0.293 |
 | NFL +EV | 4-12 | 25.0% | 53.1% | -28.1 | -40.9 to -15.8 | -58.0% | 0.421 | 0.257 |
-| NBA priced 60-75c (reference) | 8-4 | 66.7% | 73.6% | -6.9 | -32.2 to +17.8 | -11.3% | 0.259 | 0.227 |
+| NBA priced 60-75c (reference) | 19-8 | 70.4% | 73.9% | -3.5 | -25.7 to +12.3 | -6.5% | 0.231 | 0.210 |
 | NBA priced 66-75c (reference) | 11-3 (1v) | 78.6% | 72.9% | +5.7 | -8.7 to +27.0 | 5.9% | 0.176 | 0.171 |
 | NFL priced 60-75c (reference) | 1-2 | 33.3% | 74.3% | -41.0 | - | -57.4% | 0.406 | 0.386 |
 | NFL priced 66-75c (reference) | 12-3 | 80.0% | 75.0% | +5.0 | -8.3 to +18.8 | 4.9% | 0.165 | 0.163 |
@@ -36,7 +36,7 @@ The priced lists replaced the probable lists on 2026-12-26. They are graded here
 | +EV all | 17-31 (1v) | 35.4% | 52.3% | -16.9 | -28.1 to -5.3 | -32.9% | 0.365 | 0.269 |
 | +EV filtered | 17-29 (1v) | 37.0% | 52.7% | -15.7 | -27.5 to -3.6 | -29.8% | 0.363 | 0.273 |
 
-Corrected hit chance, NBA: Brier 0.206 against 0.205 for the price, on 27 picks.
+Corrected hit chance, NBA: Brier 0.203 against 0.202 for the price, on 42 picks.
 
 Corrected hit chance, NFL: Brier 0.199 against 0.200 for the price, on 18 picks.
 
@@ -52,10 +52,10 @@ Holdout days: 2026-12-15 onward. Screens: price 30-65c, model gap under 25 pts, 
 
 | Group | Picks | Hit | Price | Edge | 95% interval (pts) | ROI |
 |---|---|---|---|---|---|---|
-| EV 15%+ | 39 | 64.1% | 56.3% | +7.8 pts | -7.6 to 23.2 | 8.0% |
-| EV 3-15% (comparison) | 85 | 55.3% | 59.1% | -3.8 pts | -13.3 to 5.7 | -9.5% |
+| EV 15%+ | 41 | 61.0% | 56.6% | +4.4 pts | -11.0 to 19.8 | 2.6% |
+| EV 3-15% (comparison) | 95 | 58.9% | 59.2% | -0.2 pts | -9.9 to 9.5 | -3.3% |
 
-**Not settled yet (39 of 150 picks).**
+**Not settled yet (41 of 150 picks).**
 
 Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts on roughly 70 picks (interval about +/-10), same sign in both halves.
 
@@ -69,7 +69,7 @@ Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts
 
 ## Closing-line value
 
-96 picks with a later price: average ask moved -0.1 pts from list time to the last snapshot before tip. Positive = the market moved toward our side.
+126 picks with a later price: average ask moved -0.0 pts from list time to the last snapshot before tip. Positive = the market moved toward our side.
 
 ## Calendar (daily record, props, counted rows only)
 
