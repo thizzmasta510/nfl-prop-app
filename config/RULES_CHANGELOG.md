@@ -22,6 +22,7 @@ Every rule needs a line here: what it is, why, and what the test said. Rules fre
 | 2026-12-28 | 2026-12-28.1 | Priced list band back to 66-75c | User request, not evidence: neither band beat its price in the replay | new |
 | 2026-12-28 | 2026-12-28.2 | Priced list band to -200 to -100 (50c to 66.67c), the same range as 2026-12-27.1. Ledger rows now store their band and the report splits by it | User request. Same replay as 2026-12-27.1: no edge shown | new |
 | 2026-12-28 | 2026-12-28.3 | Priced list band -300 to -150 (60c to 75c). LOCKED: the user asked for no more changes | User request. In the replay no band tried (50-66c, 66-75c, 60-75c) showed an edge | locked |
+| 2027-01-01 | rejected | Better NBA inputs on top of the price: recent minutes, teammates newly out or returning, opponent allowance, back-to-backs, starter change, shot volume, shooting luck | Pass mark set before the run. Inputs rebuilt from the files committed before each snapshot (217 injury reports). Train Nov 17 - Dec 12, test Dec 13 - Dec 30, 9,722 lines, 131 games. Log loss no better than the price (-0.19 per 1,000, -1.16 to +0.78); no single input held up alone. Ceiling: knowing ACTUAL minutes would be worth about +12 pts a bet, overstated because minutes also follow from how the game goes | not adopted |
 | 2026-12-15 | holdout | EV 15%+ group, price 30-65c, gap under 25, share 55%+, model 55%+ | Pre-registered. Settles at 150 picks, success = 95% interval (clustered by game) for hit minus price above 0 | running, frozen |
 
 ## Mistakes found and fixed
