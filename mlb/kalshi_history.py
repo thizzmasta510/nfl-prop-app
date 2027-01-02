@@ -4,17 +4,20 @@ One row per market: result, volume, and bid/ask at the last hourly reading at or
 import argparse, concurrent.futures as cf, csv, datetime as dt, json, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 API = "https://api.elections.kalshi.com/trade-api/v2"; MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
-lock = threading.Lock(); nxt = [0.0]
+lock = threading.Lock(); nxt = [0.0]; gap = [0.12]
 def get(path, **q):
-    for k in range(7):
-        with lock: w = max(0, nxt[0] - time.time()); nxt[0] = max(nxt[0], time.time()) + 0.07
+    for k in range(12):
+        with lock: w = max(0, nxt[0] - time.time()); nxt[0] = max(nxt[0], time.time()) + gap[0]
         time.sleep(w)
         try: return json.load(urllib.request.urlopen(urllib.request.Request(f"{API}{path}?{urllib.parse.urlencode(q)}", headers={"User-Agent": "prop-research"}), timeout=40))
         except urllib.error.HTTPError as e:
             if e.code == 404: return None
+            if e.code == 429:                      # slow everyone down, not just this request
+                with lock: nxt[0] = max(nxt[0], time.time() + 5); gap[0] = min(gap[0] * 1.1, 0.5)
+                continue
             if e.code not in (429, 500, 502, 503, 504): raise
         except (urllib.error.URLError, TimeoutError, ConnectionError): pass
-        time.sleep(2 ** k)
+        time.sleep(min(2 ** k, 60))
     raise RuntimeError("gave up on " + path)
 def start(ev):
     m = re.search(r"-(\d\d)([A-Z]{3})(\d\d)(\d{4})?([A-Z]+\d?)$", ev)
@@ -23,6 +26,9 @@ def val(c, side):
     x = c.get(side) or {}; v = x.get("close_dollars", x.get("close"))
     return None if v is None else float(v)
 def prices(m):
+    try: return _prices(m)
+    except RuntimeError as e: print(e, flush=True); return 0
+def _prices(m):
     s = start(m["event_ticker"])
     if not s: return None
     t = int(s.timestamp()); q = dict(start_ts=t - 30 * 3600, end_ts=t, period_interval=60); tk = m["ticker"]
@@ -44,11 +50,13 @@ if __name__ == "__main__":
             if not cur or (a.max and n >= a.max): break
         print(path, n, flush=True)
     L = [m for m in M.values() if m.get("result") in ("yes", "no") and m.get("floor_strike") is not None]; L = L[:a.max] if a.max else L
-    print("settled markets", len(L), flush=True); miss = 0
+    print("settled markets", len(L), flush=True); miss = fail = 0
     with open(a.out, "w", newline="") as f, cf.ThreadPoolExecutor(10) as ex:
         w = csv.writer(f); w.writerow("ticker,player,line,result,volume,start,bid0,ask0,bid1,ask1,bid3,ask3".split(","))
         for i, (m, p) in enumerate(zip(L, ex.map(prices, L))):
+            if p == 0: fail += 1; continue
             if not p: miss += 1; continue
             w.writerow([m["ticker"], (m.get("yes_sub_title") or "").rsplit(":", 1)[0], m["floor_strike"], m["result"], m.get("volume_fp"), *p])
-            if i % 5000 == 0: print(i, flush=True)
-    print("no start time:", miss)
+            if i % 2000 == 0: print(i, round(gap[0], 3), flush=True)
+    print("no start time:", miss, "| could not load:", fail)
+    if fail > 0.02 * len(L): sys.exit("too many markets failed to load")
