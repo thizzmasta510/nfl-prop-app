@@ -1,6 +1,6 @@
 # NBA calibration (auto-graded)
 
-Every candidate on each day's board, graded against final box scores. 18557 graded picks over 29 days (2026-11-17 to 2026-12-31). Voids (did not play) are left out. Updated 2027-01-01T21:27:11.557Z.
+Every candidate on each day's board, graded against final box scores. 19108 graded picks over 30 days (2026-11-17 to 2027-01-01). Voids (did not play) are left out. Updated 2027-01-02T19:38:28.018Z.
 
 Hit rate is vs the Kalshi buy price at the snapshot. ROI per $ of price, with the Kalshi fee 0.07 x price x (1 - price) charged on every contract.
 
@@ -8,42 +8,42 @@ Hit rate is vs the Kalshi buy price at the snapshot. ROI per $ of price, with th
 
 | Estimate | Picks | Model avg | Price avg | Actual hit | ROI |
 |---|---|---|---|---|---|
-| 50-55% | 266 | 52.6% | 54.0% | 53.0% | -3.5% |
-| 55-60% | 355 | 57.6% | 58.3% | 57.5% | -4.2% |
-| 60-65% | 440 | 62.6% | 63.2% | 61.1% | -5.5% |
-| 65-70% | 620 | 67.6% | 68.6% | 66.6% | -4.7% |
-| 70-75% | 978 | 72.7% | 74.0% | 75.5% | 0.2% |
-| 75-80% | 1828 | 77.7% | 79.9% | 80.0% | -1.4% |
-| 80-85% | 3112 | 82.7% | 84.4% | 84.6% | -0.6% |
-| 85-90% | 4385 | 87.6% | 88.3% | 87.8% | -1.3% |
-| 90-100% | 4363 | 92.9% | 91.4% | 90.9% | -1.3% |
+| 50-55% | 274 | 52.6% | 53.9% | 53.3% | -3.0% |
+| 55-60% | 364 | 57.6% | 58.3% | 57.4% | -4.3% |
+| 60-65% | 452 | 62.6% | 63.3% | 60.6% | -6.3% |
+| 65-70% | 631 | 67.6% | 68.6% | 67.0% | -4.1% |
+| 70-75% | 1006 | 72.7% | 74.1% | 75.5% | 0.2% |
+| 75-80% | 1876 | 77.7% | 80.0% | 80.0% | -1.5% |
+| 80-85% | 3201 | 82.7% | 84.4% | 84.5% | -0.7% |
+| 85-90% | 4491 | 87.6% | 88.3% | 87.8% | -1.4% |
+| 90-100% | 4522 | 92.9% | 91.4% | 90.8% | -1.4% |
 
-Brier score (lower is better): model 0.1348, market price 0.1318, blend 25% model 0.1319.
+Brier score (lower is better): model 0.1350, market price 0.1320, blend 25% model 0.1322.
 
 ## Lists
 
 | Group | Picks | Model avg | Price avg | Actual hit | ROI |
 |---|---|---|---|---|---|
-| Probable (buy 66-75%) | 1378 | 71.8% | 71.1% | 70.5% | -2.9% |
-| +EV (30-65c, EV 3%+) | 541 | 63.8% | 54.9% | 57.5% | 2.0% |
-|   +EV flagged by the filter | 60 | 48.0% | 38.9% | 45.0% | 13.6% |
-|   +EV kept by the filter | 481 | 65.8% | 56.9% | 59.0% | 0.6% |
-|   30-65c, EV 0-3% | 124 | 57.0% | 54.5% | 50.0% | -12.3% |
-|   30-65c, EV 3-8% | 179 | 61.0% | 56.3% | 57.5% | -2.1% |
-|   30-65c, EV 8-15% | 186 | 63.7% | 55.7% | 55.9% | -1.5% |
-|   30-65c, EV 15-up | 218 | 69.1% | 51.0% | 54.6% | 3.6% |
+| Probable (buy 66-75%) | 1413 | 71.8% | 71.1% | 70.3% | -3.1% |
+| +EV (30-65c, EV 3%+) | 548 | 63.7% | 54.9% | 57.5% | 2.0% |
+|   +EV flagged by the filter | 61 | 48.1% | 38.9% | 44.3% | 11.7% |
+|   +EV kept by the filter | 487 | 65.7% | 56.9% | 59.1% | 0.8% |
+|   30-65c, EV 0-3% | 127 | 57.0% | 54.5% | 51.2% | -10.0% |
+|   30-65c, EV 3-8% | 183 | 60.9% | 56.2% | 58.5% | -0.2% |
+|   30-65c, EV 8-15% | 187 | 63.6% | 55.7% | 55.6% | -2.0% |
+|   30-65c, EV 15-up | 220 | 69.0% | 51.0% | 54.1% | 2.7% |
 
 ## By stat and side
 
 | Group | Picks | Model avg | Price avg | Actual hit | ROI |
 |---|---|---|---|---|---|
-| points Over | 2523 | 65.3% | 65.8% | 66.5% | -0.9% |
-| points Under | 2466 | 84.5% | 85.7% | 84.5% | -2.2% |
-| rebounds Over | 2490 | 74.8% | 76.1% | 74.9% | -5.1% |
-| rebounds Under | 2437 | 81.2% | 82.6% | 83.2% | -1.3% |
-| assists Over | 2220 | 63.1% | 63.3% | 64.8% | -0.4% |
-| assists Under | 2133 | 80.9% | 82.6% | 81.5% | -3.7% |
-| threes Over | 2140 | 71.4% | 71.7% | 72.0% | -0.5% |
-| threes Under | 2148 | 86.8% | 88.8% | 88.1% | -1.2% |
+| points Over | 2596 | 65.0% | 65.6% | 66.4% | -0.4% |
+| points Under | 2540 | 84.6% | 85.8% | 84.4% | -2.4% |
+| rebounds Over | 2561 | 74.6% | 75.9% | 74.8% | -5.4% |
+| rebounds Under | 2508 | 81.4% | 82.8% | 83.3% | -1.3% |
+| assists Over | 2285 | 62.9% | 63.2% | 64.7% | -0.5% |
+| assists Under | 2198 | 81.0% | 82.7% | 81.5% | -3.8% |
+| threes Over | 2205 | 71.3% | 71.7% | 71.7% | -1.0% |
+| threes Under | 2215 | 86.9% | 88.8% | 88.1% | -1.2% |
 
 Notes: no injury screening and a slightly simpler model (last 20 games, no longer history or shot-volume adjustment) than the live board. The best side per player and stat is kept, so rows are not fully independent.
