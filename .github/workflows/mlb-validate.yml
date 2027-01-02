@@ -1,0 +1,16 @@
+name: MLB live data check
+# Manual. Converts finished games from the live feed and compares them with Retrosheet. Saves nothing.
+on:
+  workflow_dispatch:
+    inputs: { dates: { description: "YYYY-MM-DD, comma separated", default: "2026-04-10,2026-06-20,2026-08-06,2026-09-25" } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { DATES: "${{ inputs.dates }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy
+      - run: git clone -q --depth 1 --filter=blob:none --sparse https://github.com/chadwickbureau/retrosheet "$RUNNER_TEMP/rs" && git -C "$RUNNER_TEMP/rs" sparse-checkout set seasons/2026
+      - run: cd mlb && python3 live.py validate --retro "$RUNNER_TEMP/rs" --dates "$DATES"
