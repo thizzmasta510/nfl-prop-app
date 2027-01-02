@@ -1,0 +1,24 @@
+name: MLB price history (research)
+# Manual. Saves past Kalshi MLB prop prices to the separate "mlb-data" branch. Does not touch picks, lists or the site.
+on:
+  workflow_dispatch:
+    inputs:
+      series: { description: "Kalshi series", default: KXMLBKS }
+      max: { description: "0 = all; a small number for a trial", default: "0" }
+permissions:
+  contents: write
+concurrency: { group: mlb-history }
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env: { SERIES: "${{ inputs.series }}", MAX: "${{ inputs.max }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          [[ "$SERIES" =~ ^KXMLB[A-Z0-9]+$ && "$MAX" =~ ^[0-9]+$ ]] || { echo "bad input"; exit 1; }
+          python3 mlb/kalshi_history.py --series "$SERIES" --max "$MAX" --out "$RUNNER_TEMP/$SERIES.csv"; wc -l "$RUNNER_TEMP/$SERIES.csv"
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin mlb-data; then git checkout -q -B mlb-data FETCH_HEAD; else git checkout -q --orphan mlb-data && git rm -rfq .; fi
+          cp "$RUNNER_TEMP/$SERIES.csv" . && git add "$SERIES.csv" && (git diff --cached --quiet || git commit -qm "MLB price history: $SERIES") && git push -q origin mlb-data
