@@ -19,7 +19,7 @@ def season(a, today):
     """Finished games of this season, kept in the job cache so each is requested once."""
     os.makedirs(a.cache, exist_ok=True); f = f"{a.cache}/games_{today.year}.json"; have = {g["pk"]: g for g in (json.load(open(f)) if os.path.exists(f) else [])}
     G = core.retrosheet(a.retro, range(2022, 2100)); G = [g for g in G if g["y"] < today.year or not have]; M, st = live.ids(), live.sites(G)
-    S_ = live.schedule(f"{today.year}-03-01", (today + dt.timedelta(days=1)).isoformat()); new = [g for g in S_ if live.done(g) and g["gamePk"] not in have and g["officialDate"] <= today.isoformat()]
+    S_ = live.schedule(min(f"{today.year}-03-01", today.isoformat()), (today + dt.timedelta(days=1)).isoformat()); new = [g for g in S_ if live.done(g) and g["gamePk"] not in have and g["officialDate"] <= today.isoformat()]
     G = [g for g in G if g["y"] < today.year]
     with live.cf.ThreadPoolExecutor(4) as ex:
         for g in ex.map(lambda g: live.finished(g, M, st), new): have[g["pk"]] = g
