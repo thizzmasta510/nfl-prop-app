@@ -19,6 +19,7 @@ const STATS_KEY = "weekly-stats.json";
 const PLAYER_STATS_KEY = "player-stats.json";
 const TREND_LOGS_KEY = "trend-logs.json";
 const NBA_TREND_LOGS_KEY = "nba-trend-logs.json";
+const MLB_BOARD_URL = "https://raw.githubusercontent.com/thizzmasta510/nfl-prop-app/snapshots/mlb/board.json";
 const NBA_LINES_KEY = "nba-lines.json";
 const NBA_INJURIES_KEY = "nba-injuries.json";
 const INJURY_REFRESH_SECONDS = 1200; // re-pull the published injury file at most every 20 minutes
@@ -755,6 +756,18 @@ const app = {
         scheduleIncluded: Array.isArray(doc.upcoming) && doc.upcoming.length > 0, source: "Kalshi public market data" }, 200, origin);
     }
 
+    // ---- MLB Board: a file built by the "MLB daily" GitHub job (prices are as of that run, not live) ----
+    if (pathname === "/api/mlb-board" && request.method === "GET") {
+      if (!checkAuth(request, env)) return json({ error: "unauthorized" }, 401, origin);
+      try {
+        const res = await fetch(String(env.MLB_BOARD_URL || "").trim() || MLB_BOARD_URL, { signal: AbortSignal.timeout(10000), cf: { cacheTtl: 120 } });
+        if (res.status === 404) return json({ rows: [], date: null, generatedAt: null }, 200, origin);
+        if (!res.ok) return json({ error: "could not load the MLB board", detail: `HTTP ${res.status}` }, 502, origin);
+        const d = await res.json();
+        return json({ date: d.date || null, generatedAt: d.generatedAt || null, weight: d.weight || {}, rows: Array.isArray(d.rows) ? d.rows : [] }, 200, origin);
+      } catch (err) { return json({ error: "could not load the MLB board", detail: String(err && err.message || err).slice(0, 120) }, 502, origin); }
+    }
+
     // ---- NFL Board: Kalshi NFL prop ladders in a price band, scored with the NFL model ----
     // GET /api/nfl-board?stat=rushing_yards&band=66-75&limit=25&date=2026-10-25&refresh=1&sort=model|market
     if (pathname === "/api/nfl-board" && request.method === "GET") {
@@ -1182,7 +1195,7 @@ const HTML = `<!doctype html>
 <div id="appRoot">
 <div class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><span class="mark">PM</span>Prop Model <small>NFL &middot; NBA</small></div>
+    <div class="brand"><span class="mark">PM</span>Prop Model <small>NFL &middot; NBA &middot; MLB</small></div>
     <div class="spacer"></div>
     <span id="whoami" class="hint" style="font-size:12.5px"></span>
     <button id="themeBtn" title="Switch light / dark" aria-label="Switch light or dark mode"></button>
@@ -1202,6 +1215,8 @@ const HTML = `<!doctype html>
     <span class="group">NBA</span>
     <button data-tab="nbaboard">Board</button>
     <button data-tab="nbatrends">Tendency Matrix</button>
+    <span class="group">MLB</span>
+    <button data-tab="mlbboard">Board</button>
     <span class="group">Tracking</span>
     <button data-tab="picks">My Picks</button>
     <button data-tab="report">Model Report</button>
@@ -1298,6 +1313,29 @@ const HTML = `<!doctype html>
       <p class="hint">A side is kept when its buy price is inside the band, the game has not started, the player is not Out or Doubtful, he has recent games and the model is not 10+ points below the market. One rung per player, stat and side. Sorted by market price by default, with the model as a check. In the 48&ndash;53% band (about +110 to &minus;115) a side is kept only if the model is 5+ points above the price; 15+ points above is set aside as a likely data error. Matchup ranks: pace (1 = fastest), defensive rating (1 = best defense) and what the opponent allows to his position (1 = least). <b>Hit %</b> is the Kalshi midpoint price moved a small way (14%, in log-odds) toward the app&#39;s estimate. The number marked raw is the estimate itself, which runs too high on picks far above the price. Check lineups before tip-off.</p>
       <div id="nbbNotes"></div>
     </details>
+  </section>
+
+  <section id="mlbboard">
+    <h2>MLB Board <span class="hint">reference only</span></h2>
+    <p class="hint">Kalshi MLB props next to the model. Batters appear once lineups are posted. These are not picks and are not in your record.</p>
+    <div class="tg-controls">
+      <div><label>Markets</label>
+        <label class="chk"><input type="checkbox" class="mlbStat" value="k" checked> Strikeouts</label>
+        <label class="chk"><input type="checkbox" class="mlbStat" value="h" checked> Hits</label>
+        <label class="chk"><input type="checkbox" class="mlbStat" value="tb" checked> Total bases</label></div>
+      <div><label>Price band</label><select id="mlbBand">
+        <option value="30-45">30&ndash;45% (+235 to +120)</option>
+        <option value="45-60">45&ndash;60% (+120 to &minus;150)</option>
+        <option value="60-75" selected>60&ndash;75% (&minus;150 to &minus;300)</option>
+        <option value="75-85">75&ndash;85% (&minus;300 to &minus;565)</option></select></div>
+      <div><label>Rows</label><input id="mlbLimit" type="number" value="15" style="width:60px"></div>
+      <div><button id="mlbRefresh" class="btn-primary">Refresh</button></div>
+    </div>
+    <div id="mlbMeta"></div>
+    <div id="mlbWrap" class="tablewrap"></div>
+    <h2 style="margin-top:20px">Home run long shots</h2>
+    <p class="hint">Most of these lose: a typical starter homers in about 1 game in 9. Judge them by price, not by how often they hit.</p>
+    <div id="mlbHrWrap" class="tablewrap"></div>
   </section>
 
   <section id="picks">
@@ -1531,6 +1569,7 @@ document.querySelectorAll("nav button[data-tab]").forEach(btn => {
     if (btn.dataset.tab === "nbatrends") { loadNbaLines(); loadNbaTrends(); }
     if (btn.dataset.tab === "nbaboard") loadNbaBoard();
     if (btn.dataset.tab === "nflboard") loadNflBoard();
+    if (btn.dataset.tab === "mlbboard") loadMlbBoard();
     window.scrollTo(0, 0);
   });
 });
@@ -1829,6 +1868,37 @@ async function loadNbaBoard() {
     (results.some(r => r.ok && r.data.projMissing) ? "<p class='hint'><b>Proj is not running for points and 3-pointers:</b> the NBA logs have no shot data yet (run the updated &ldquo;Compute NBA trend logs&rdquo; action). Until then the hit chance for those two markets starts from the Model, which tested less accurate than starting from Proj.</p>" : "");
 }
 document.getElementById("nbbRefresh").addEventListener("click", loadNbaBoard);
+
+const MLB_LABEL = { k: "strikeouts", h: "hits", tb: "total bases", hr: "home runs" };
+const mlbOdds = p => p >= 0.5 ? "-" + Math.round(100 * p / (1 - p)) : "+" + Math.round(100 * (1 - p) / p);
+// One row per player: his line with the best hit chance inside the band.
+function mlbPick(rows, stats, lo, hi, sides, limit) {
+  const all = [], seen = new Set();
+  for (const r of rows) for (const side of sides) {
+    if (!stats.includes(r.prop) || !(r.vol >= 30) || Date.parse(r.start) <= Date.now()) continue;
+    const over = side === "Over", ask = over ? r.over : r.under;
+    if (ask >= lo - 1e-9 && ask <= hi + 1e-9) all.push({ r, side, ask, fair: over ? r.fair : 1 - r.fair, model: over ? r.model : 1 - r.model });
+  }
+  return all.sort((a, b) => b.fair - a.fair || b.model - a.model).filter(x => !seen.has(x.r.player) && seen.add(x.r.player)).slice(0, limit);
+}
+function mlbTable(list) {
+  if (!list.length) return "<p class='hint' style='margin:12px'>Nothing here right now.</p>";
+  return "<table class='tg'><tr><th>Player</th><th>Pick</th><th>Price</th><th title='The Kalshi price, moved toward the model only as far as testing supports. Raw = the model alone.'>Hit % (raw)</th><th>Game</th></tr>" +
+    list.map(x => "<tr><td><b>" + esc(x.r.player) + "</b> <span class='hint'>" + esc(x.r.team) + "</span>" + (x.r.note ? " <span class='hint'>(" + esc(x.r.note) + ")</span>" : "") + "</td><td>" + esc(x.side) + " " + esc(x.r.line) + " " + esc(MLB_LABEL[x.r.prop]) +
+      "</td><td><b>" + esc(mlbOdds(x.ask)) + "</b> <span class='hint'>" + esc(Math.round(x.ask * 100)) + "&cent;</span></td><td><b>" + esc(Math.round(x.fair * 100)) + "%</b> <span class='hint'>(" + esc(Math.round(x.model * 100)) + "% raw)</span></td><td>" + esc(x.r.game) + " <span class='hint'>" + esc(tipEt(x.r.start)) + "</span></td></tr>").join("") + "</table>";
+}
+async function loadMlbBoard() {
+  const wrap = document.getElementById("mlbWrap"), hr = document.getElementById("mlbHrWrap"), meta = document.getElementById("mlbMeta");
+  wrap.innerHTML = "<p class='hint' style='margin:12px'>Loading...</p>"; hr.innerHTML = ""; meta.innerHTML = "";
+  const res = await fetch(API + "/api/mlb-board", { headers: authHeaders() }).catch(() => null), d = res ? await res.json().catch(() => ({})) : {};
+  if (!res || !res.ok) { wrap.innerHTML = "<p class='hint' style='margin:12px'>Could not load the MLB board" + (d.detail ? " (" + esc(d.detail) + ")" : "") + ".</p>"; return; }
+  if (!d.rows.length) { wrap.innerHTML = "<p class='hint' style='margin:12px'>No MLB games yet. This fills in by itself on game days once the season starts.</p>"; return; }
+  meta.innerHTML = "<p class='hint'>Games on " + esc(d.date) + ". Prices from " + esc(new Date(d.generatedAt).toLocaleString()) + ", so check Kalshi before using one.</p>";
+  const stats = [...document.querySelectorAll(".mlbStat")].filter(x => x.checked).map(x => x.value), band = document.getElementById("mlbBand").value.split("-").map(Number);
+  wrap.innerHTML = mlbTable(mlbPick(d.rows, stats, band[0] / 100, band[1] / 100, ["Over", "Under"], Math.max(1, Math.min(100, Number(document.getElementById("mlbLimit").value) || 15))));
+  hr.innerHTML = mlbTable(mlbPick(d.rows, ["hr"], 0.03, 0.40, ["Over"], 10));
+}
+document.getElementById("mlbRefresh").addEventListener("click", loadMlbBoard);
 
 const NFLB_LABEL = { receptions: "receptions", receiving_yards: "receiving yards", rushing_yards: "rushing yards", carries: "rush attempts", passing_yards: "passing yards" };
 async function loadNflBoard() {

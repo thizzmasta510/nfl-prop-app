@@ -9,7 +9,7 @@ import sys,re,unicodedata,collections,random,numpy as np,pandas as pd
 LK=lambda p:np.log(p/(1-p));S=lambda x:1/(1+np.exp(-x))
 def nm(s):
     s=''.join(c for c in unicodedata.normalize('NFD',str(s).lower()) if not unicodedata.combining(c));s=re.sub(r"[.'’,-]",' ',s);return ' '.join(re.sub(r'\b(jr|sr|ii|iii|iv)\b',' ',s).split())
-te=pd.read_pickle('/tmp/mlb/te.pkl').reset_index(drop=True);tail=np.load('/tmp/mlb/tail.npy');ix=collections.defaultdict(list)
+te=pd.read_pickle(sys.argv[2]).reset_index(drop=True);ix=collections.defaultdict(list)      # core.py, trained 2023-2025, 2026 rows
 for i,(n,d) in enumerate(zip(te.name,te.date)):ix[(nm(n),d)].append(i)
 P=pd.read_csv(sys.argv[1]);assert len(P)>5000 and P.start.min()<'2026-05-01','price file is not complete';C=collections.Counter();rows=[]
 for r in P.itertuples():
@@ -22,7 +22,7 @@ for r in P.itertuples():
     if not(b>0 and a<1 and 0<a-b<=.1001) or n>12:C['no usable price']+=1;continue
     m=(a+b)/2
     if not .05<=m<=.95:C['price outside 5-95c']+=1;continue
-    rows.append(dict(g=te.id[i],day=day,y=y,bid=b,ask=a,mid=m,mod=min(max(tail[i,n],.005),.995),n=n,vol=r.volume,name=r.player,b0=r.bid0,a0=r.ask0))
+    rows.append(dict(g=te.id[i],day=day,y=y,bid=b,ask=a,mid=m,mod=min(max(te[f'k{n}'][i],.005),.995),n=n,vol=r.volume,name=r.player,b0=r.bid0,a0=r.ask0))
 D=pd.DataFrame(rows);print(dict(C),'| used',len(D),'games',D.g.nunique(),D.day.min(),D.day.max())
 days=sorted(D.day.unique());cut=days[len(days)//2];E,T=D[D.day<cut],D[D.day>=cut];print('second half starts',cut,len(E),len(T))
 ll=lambda p,y:-(y*np.log(p)+(1-y)*np.log(1-p));mix=lambda d,w:S(LK(d.mid)+w*(LK(d['mod'])-LK(d.mid)))
@@ -42,4 +42,4 @@ for th in(.01,.02,.05):show(f'corrected, {th*100:.0f}+ pts, second half',bets(T,
 for th in(.03,.05,.10):show(f'raw model, {th*100:.0f}+ pts, all',bets(D,D['mod'],th))
 for s in('over','under'):x=bets(D,D['mod'],.05);show('raw 5+ '+s,x[x.side==s])
 print('all lines: hit',D.y.mean().round(4),'mid',D.mid.mean().round(4),'model',D['mod'].mean().round(4),'| median spread',(D.ask-D.bid).median(),'median volume',D.vol.median())
-D.to_pickle('/tmp/mlb/D.pkl')
+

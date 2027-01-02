@@ -13,3 +13,4 @@ jobs:
         with: { node-version: 20 }
       - run: node test/build_lists.test.mjs
       - run: npm test
+      - run: pip install -q numpy pandas scipy && python3 test/mlb_model_test.py

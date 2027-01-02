@@ -1,0 +1,8 @@
+{
+ "version": "mlb-1 (reference only)",
+ "weight": { "k": 0, "h": 0, "tb": 0, "hr": 0 },
+ "priced": { "band": [0.60, 0.75], "size": 15, "perGame": 3, "props": ["k", "h", "tb"] },
+ "longshots": { "band": [0.03, 0.40], "size": 10, "perGame": 2, "props": ["hr"] },
+ "minVolume": 30, "maxSpread": 0.10, "maxHoursToStart": 5,
+ "notes": "weight = how far the Kalshi midpoint is moved toward the model (log-odds), set only from the price tests in config/RULES_CHANGELOG.md; 0 = the price itself. Both lists are reference tables: graded in ledger/mlb.jsonl, never in the NFL/NBA record."
+}

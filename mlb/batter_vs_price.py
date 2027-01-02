@@ -8,7 +8,7 @@ import sys,re,unicodedata,collections,random,numpy as np,pandas as pd
 LK=lambda p:np.log(p/(1-p));S=lambda x:1/(1+np.exp(-x))
 def nm(s):
     s=''.join(c for c in unicodedata.normalize('NFD',str(s).lower()) if not unicodedata.combining(c));s=re.sub(r"[.'’,-]",' ',s);return ' '.join(re.sub(r'\b(jr|sr|ii|iii|iv)\b',' ',s).split())
-te=pd.read_pickle('/tmp/mlb/bte.pkl');X={k:g for k,g in te.groupby(te.name.map(nm)+'|'+te.date)}
+te=pd.read_pickle(sys.argv[3]).reset_index(drop=True);X={k:g for k,g in te.groupby(te.name.map(nm)+'|'+te.date)}
 P=pd.read_csv(sys.argv[1]);assert len(P)>5000 and P.start.min()<'2026-05-01','price file is not complete';kind=sys.argv[2];act={'h':'H','tb':'TB','hr':'HR'}[kind];C=collections.Counter();rows=[];lo=.03 if kind=='hr' else .05
 for r in P.itertuples():
     C['markets']+=1;z=X.get(nm(r.player)+'|'+r.start[:10])
@@ -41,4 +41,4 @@ for th in(.01,.02,.05):show(f'corrected, {th*100:.0f}+ pts, second half',bets(T,
 for th in(.03,.05,.10):show(f'raw model, {th*100:.0f}+ pts, all',bets(D,D['mod'],th))
 for s in('over','under'):x=bets(D,D['mod'],.05);show('raw 5+ '+s,x[x.side==s])
 print('all lines: hit',D.y.mean().round(4),'mid',D.mid.mean().round(4),'model',D['mod'].mean().round(4),'| median spread',(D.ask-D.bid).median(),'median volume',D.vol.median())
-D.to_pickle(f'/tmp/mlb/D_{kind}.pkl')
+
