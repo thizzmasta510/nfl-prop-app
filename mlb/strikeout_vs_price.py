@@ -11,7 +11,7 @@ def nm(s):
     s=''.join(c for c in unicodedata.normalize('NFD',str(s).lower()) if not unicodedata.combining(c));s=re.sub(r"[.'’,-]",' ',s);return ' '.join(re.sub(r'\b(jr|sr|ii|iii|iv)\b',' ',s).split())
 te=pd.read_pickle('/tmp/mlb/te.pkl').reset_index(drop=True);tail=np.load('/tmp/mlb/tail.npy');ix=collections.defaultdict(list)
 for i,(n,d) in enumerate(zip(te.name,te.date)):ix[(nm(n),d)].append(i)
-P=pd.read_csv(sys.argv[1]);C=collections.Counter();rows=[]
+P=pd.read_csv(sys.argv[1]);assert len(P)>5000 and P.start.min()<'2026-05-01','price file is not complete';C=collections.Counter();rows=[]
 for r in P.itertuples():
     C['markets']+=1;day=r.start[:10];i=ix.get((nm(r.player),day))
     if not i:C['no start matched']+=1;continue

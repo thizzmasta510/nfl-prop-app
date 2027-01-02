@@ -9,7 +9,7 @@ LK=lambda p:np.log(p/(1-p));S=lambda x:1/(1+np.exp(-x))
 def nm(s):
     s=''.join(c for c in unicodedata.normalize('NFD',str(s).lower()) if not unicodedata.combining(c));s=re.sub(r"[.'’,-]",' ',s);return ' '.join(re.sub(r'\b(jr|sr|ii|iii|iv)\b',' ',s).split())
 te=pd.read_pickle('/tmp/mlb/bte.pkl');X={k:g for k,g in te.groupby(te.name.map(nm)+'|'+te.date)}
-P=pd.read_csv(sys.argv[1]);kind=sys.argv[2];act={'h':'H','tb':'TB','hr':'HR'}[kind];C=collections.Counter();rows=[];lo=.03 if kind=='hr' else .05
+P=pd.read_csv(sys.argv[1]);assert len(P)>5000 and P.start.min()<'2026-05-01','price file is not complete';kind=sys.argv[2];act={'h':'H','tb':'TB','hr':'HR'}[kind];C=collections.Counter();rows=[];lo=.03 if kind=='hr' else .05
 for r in P.itertuples():
     C['markets']+=1;z=X.get(nm(r.player)+'|'+r.start[:10])
     if z is None:C['no start matched']+=1;continue

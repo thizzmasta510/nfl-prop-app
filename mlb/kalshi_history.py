@@ -9,7 +9,10 @@ def get(path, **q):
     for k in range(12):
         with lock: w = max(0, nxt[0] - time.time()); nxt[0] = max(nxt[0], time.time()) + gap[0]
         time.sleep(w)
-        try: return json.load(urllib.request.urlopen(urllib.request.Request(f"{API}{path}?{urllib.parse.urlencode(q)}", headers={"User-Agent": "prop-research"}), timeout=40))
+        try:
+            j = json.load(urllib.request.urlopen(urllib.request.Request(f"{API}{path}?{urllib.parse.urlencode(q)}", headers={"User-Agent": "prop-research"}), timeout=40))
+            with lock: gap[0] = max(0.07, gap[0] * 0.999)      # speed back up while Kalshi is happy
+            return j
         except urllib.error.HTTPError as e:
             if e.code == 404: return None
             if e.code == 429:                      # slow everyone down, not just this request
@@ -59,6 +62,6 @@ if __name__ == "__main__":
             if p == 0: fail += 1; continue
             if not p: miss += 1; continue
             w.writerow([m["ticker"], (m.get("yes_sub_title") or "").rsplit(":", 1)[0], m["floor_strike"], m["result"], m.get("volume_fp"), *p])
-            if i % 2000 == 0: print(i, round(gap[0], 3), flush=True)
+            if i % 2000 == 0: f.flush(); print(time.strftime("%H:%M"), i, round(gap[0], 3), flush=True)
     print("no start time:", miss, "| could not load:", fail)
     if fail > 0.02 * len(L): sys.exit("too many markets failed to load")
