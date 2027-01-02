@@ -1,0 +1,49 @@
+name: Encrypt old sportsbook files
+# Manual, one-time. "archive" copies every old unencrypted sportsbook artifact into one encrypted archive and deletes nothing.
+# "delete" opens that archive, checks each copy against GitHub's checksum, and permanently deletes only the originals that match.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "archive or delete", type: choice, options: [archive, delete], default: archive }
+      archive_run: { description: "delete only: run number (ID) of the archive run", default: "" }
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: sgo-archive
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SGO_KEY: ${{ secrets.SGO_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy and encrypt
+        if: ${{ inputs.mode == 'archive' }}
+        run: |
+          python3 scripts/sgo_archive.py fetch "$RUNNER_TEMP/old"
+          S="$PWD/scripts/sgo_crypt.sh"; cd "$RUNNER_TEMP"; find old -type f | sort > list.txt
+          bash "$S" encrypt list.txt sgo-archive.tar.gpg
+          ls -l sgo-archive.tar.gpg
+      - name: Upload the encrypted archive
+        if: ${{ inputs.mode == 'archive' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgo-encrypted-archive-${{ github.run_id }}
+          path: ${{ runner.temp }}/sgo-archive.tar.gpg
+          retention-days: 90
+          if-no-files-found: error
+      - name: Get the encrypted archive
+        if: ${{ inputs.mode == 'delete' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: sgo-encrypted-archive-${{ inputs.archive_run }}
+          path: ${{ runner.temp }}/in
+          run-id: ${{ inputs.archive_run }}
+          github-token: ${{ github.token }}
+      - name: Check every copy, then delete the originals
+        if: ${{ inputs.mode == 'delete' }}
+        run: |
+          bash scripts/sgo_crypt.sh decrypt "$RUNNER_TEMP/in/sgo-archive.tar.gpg" "$RUNNER_TEMP/out"
+          python3 scripts/sgo_archive.py delete "$RUNNER_TEMP/out/old"
