@@ -1,0 +1,35 @@
+name: Settlement audit (temporary)
+on: { push: { branches: [audit-settlement] } }
+permissions: { contents: read }
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: snapshots }
+      - run: |
+          cat > /tmp/a.py <<'P'
+          import json,urllib.request,time,collections
+          R=[r for r in (json.loads(l) for l in open('ledger/picks.jsonl')) if r.get('ticker') and r.get('result')]
+          B='https://api.elections.kalshi.com/trade-api/v2'
+          def get(u):
+              for i in range(6):
+                  try: return json.load(urllib.request.urlopen(urllib.request.Request(B+u,headers={'User-Agent':'audit'}),timeout=30))
+                  except Exception as e:
+                      if getattr(e,'code',0)==404: return None
+                      time.sleep(2**i)
+          M={}
+          for r in R:
+              t=r['ticker']
+              if t in M: continue
+              j=get('/markets/'+t) or get('/historical/markets/'+t); M[t]=(j or {}).get('market'); time.sleep(.25)
+          C=collections.Counter()
+          for r in R:
+              m=M[r['ticker']]
+              if not m: C['not found']+=1; print('notfound',r['ticker']); continue
+              k=m.get('result'); w='void' if k not in('yes','no') else ('W' if (k=='yes')==(r['side']=='Over') else 'L')
+              C[(r['list'],'same' if w==r['result'] else 'DIFFERENT')]+=1
+              if w!=r['result']: print(r['date'],r['player'],r['market'],r['side'],r['line'],'ours',r['result'],r['value'],'kalshi',k,m.get('status'),m.get('expiration_value'))
+          print(dict(C))
+          P
+          python3 /tmp/a.py
