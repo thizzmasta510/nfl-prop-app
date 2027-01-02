@@ -1,0 +1,33 @@
+name: Sportsbooks vs Kalshi test
+# Manual. Opens the encrypted sportsbook prices here, compares them with the Kalshi prices saved at the same time, and prints totals only.
+# It uploads nothing and changes no picks. Rules are at the top of backtest/books_vs_kalshi_live.py.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "shape (format check, no hit rates) or run", type: choice, options: [shape, run], default: shape }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Open the encrypted prices
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SGO_KEY: ${{ secrets.SGO_KEY }}
+        run: |
+          cd "$RUNNER_TEMP"; mkdir -p enc books
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("sgo-encrypted-"))|.id' > ids
+          for i in $(cat ids); do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$i/zip" > "enc/$i.zip"; mkdir -p "enc/$i"; unzip -q "enc/$i.zip" -d "enc/$i"
+            for f in enc/$i/*.gpg; do bash "$GITHUB_WORKSPACE/scripts/sgo_crypt.sh" decrypt "$f" "books/$i"; done; done
+          echo "encrypted files opened: $(wc -l < ids)"
+      - name: Results and Kalshi prices
+        run: |
+          python3 backtest/books_vs_kalshi_live.py results --out "$RUNNER_TEMP/results.json"
+          git worktree add -q "$RUNNER_TEMP/snaps" origin/snapshots
+      - name: Compare
+        run: python3 backtest/books_vs_kalshi_live.py ${{ inputs.mode }} --books "$RUNNER_TEMP/books" --snaps "$RUNNER_TEMP/snaps" --results "$RUNNER_TEMP/results.json"
