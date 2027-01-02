@@ -1,14 +1,14 @@
 # Results report
 
-Rows: 216 (graded 196, pending 15).
+Rows: 237 (graded 210, pending 21).
 
 ## Running record (baseline + ledger rows after it)
 
 Baseline through 2026-12-21 (rebuilt from chat history), plus ledger rows marked counted.
 
-- NBA props since Oct 31: 171-107 (61.5%)
+- NBA props since Oct 31: 171-108 (61.3%)
 - NFL props since Week 5: 163-108 (60.1%)
-- Combined: 334-215 (60.8%)
+- Combined: 334-216 (60.7%)
 
 - NFL spreads/totals (separate): 18-11
 
@@ -19,10 +19,10 @@ The priced lists replaced the probable lists on 2026-12-26. They are graded here
 | List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |
 |---|---|---|---|---|---|---|---|---|
 | NBA probable | 30-11 | 73.2% | 71.6% | +1.6 | -9.7 to +13.8 | 0.4% | 0.221 | 0.197 |
-| NBA +EV | 13-19 (1v) | 40.6% | 51.9% | -11.2 | -25.6 to +3.3 | -20.4% | 0.338 | 0.275 |
+| NBA +EV | 13-20 (1v) | 39.4% | 51.3% | -11.9 | -26.2 to +2.2 | -22.9% | 0.337 | 0.270 |
 | NFL probable | 9-9 | 50.0% | 72.2% | -22.2 | -38.7 to -0.4 | -33.2% | 0.377 | 0.293 |
 | NFL +EV | 4-12 | 25.0% | 53.1% | -28.1 | -40.9 to -15.8 | -58.0% | 0.421 | 0.257 |
-| NBA priced 60-75c (reference) | 40-14 (3v) | 74.1% | 73.7% | +0.4 | -12.6 to +11.3 | -1.3% | 0.202 | 0.192 |
+| NBA priced 60-75c (reference) | 49-18 (4v) | 73.1% | 73.1% | -0.0 | -10.9 to +9.2 | -2.2% | 0.203 | 0.193 |
 | NBA priced 66-75c (reference) | 11-3 (1v) | 78.6% | 72.9% | +5.7 | -8.7 to +27.0 | 5.9% | 0.176 | 0.171 |
 | NFL priced 60-75c (reference) | 2-4 | 33.3% | 74.7% | -41.3 | - | -57.3% | 0.373 | 0.391 |
 | NFL priced 66-75c (reference) | 12-3 | 80.0% | 75.0% | +5.0 | -8.3 to +18.8 | 4.9% | 0.165 | 0.163 |
@@ -32,11 +32,11 @@ The priced lists replaced the probable lists on 2026-12-26. They are graded here
 | List | W-L | Hit | Avg price | Edge (pts) | 95% interval (pts) | ROI after fee | Brier model | Brier price |
 |---|---|---|---|---|---|---|---|---|
 | +EV clean | 11-22 | 33.3% | 54.3% | -21.0 | -33.6 to -7.1 | -42.1% | 0.375 | 0.266 |
-| +EV flagged | 6-9 (1v) | 40.0% | 47.7% | -7.7 | -32.4 to +14.3 | -12.7% | 0.343 | 0.275 |
-| +EV all | 17-31 (1v) | 35.4% | 52.3% | -16.9 | -28.1 to -5.3 | -32.9% | 0.365 | 0.269 |
-| +EV filtered | 17-29 (1v) | 37.0% | 52.7% | -15.7 | -27.5 to -3.6 | -29.8% | 0.363 | 0.273 |
+| +EV flagged | 6-10 (1v) | 37.5% | 46.8% | -9.3 | -31.3 to +11.4 | -18.5% | 0.343 | 0.265 |
+| +EV all | 17-32 (1v) | 34.7% | 51.9% | -17.2 | -27.9 to -6.1 | -34.4% | 0.365 | 0.266 |
+| +EV filtered | 17-30 (1v) | 36.2% | 52.3% | -16.1 | -27.3 to -4.6 | -31.4% | 0.363 | 0.269 |
 
-Corrected hit chance, NBA: Brier 0.192 against 0.191 for the price, on 69 picks.
+Corrected hit chance, NBA: Brier 0.192 against 0.191 for the price, on 83 picks.
 
 Corrected hit chance, NFL: Brier 0.227 against 0.228 for the price, on 21 picks.
 
@@ -78,4 +78,4 @@ Before the holdout (training days, for reference): EV 15%+ edge was about +9 pts
 - 2026-12-25: 15-20 (1 pending/void)
 - 2026-12-26: 22-13
 - 2026-12-27: 1-0
-- 2027-01-01: 0-0 (1 pending/void)
+- 2027-01-01: 0-1
