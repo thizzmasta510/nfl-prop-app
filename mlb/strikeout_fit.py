@@ -24,6 +24,10 @@ def dist(d,sd,b=b):
 s=tr.sample(1500,random_state=1)
 best=min((-np.log(dist(s,sd)[np.arange(len(s)),np.minimum(s.K,20)]).mean(),sd) for sd in(0,.1,.15,.2,.25,.3));print('day-to-day K spread',best)
 P=dist(te,best[1]);tail=np.c_[[P[:,n:].sum(1) for n in range(0,13)]].T
+from sklearn.linear_model import LogisticRegression as LR
+LT=lambda p:np.log(np.clip(p,.002,.998)/(1-np.clip(p,.002,.998)));Pt=dist(tr,best[1]);raw=tail.copy()
+for n in range(2,13):     # small lean correction learned on 2023-2025 only
+    tail[:,n]=LR(C=1e6).fit(LT(Pt[:,n:].sum(1))[:,None],tr.K>=n).predict_proba(LT(raw[:,n])[:,None])[:,1]
 te=te.copy();te['mu']=(P*np.arange(21)).sum(1);np.save('/tmp/mlb/tail.npy',tail);te.to_pickle('/tmp/mlb/te.pkl')
 print('\n2026 starts',len(te),'| mean K actual %.3f model %.3f | error (MAE) model %.3f, pitcher average only %.3f | corr %.3f vs %.3f'%(te.K.mean(),te.mu.mean(),abs(te.K-te.mu).mean(),abs(te.K-te.avg).mean(),np.corrcoef(te.K,te.mu)[0,1],np.corrcoef(te.K,te.avg)[0,1]))
 print('\nline  actual  model   Brier model / constant')

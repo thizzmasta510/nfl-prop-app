@@ -3,7 +3,8 @@ name: MLB price history (research)
 on:
   workflow_dispatch:
     inputs:
-      series: { description: "Kalshi series", default: KXMLBKS }
+      series: { description: "Kalshi series, or several as KXMLBHIT:0.5/1.5,KXMLBHR:0.5", default: KXMLBKS }
+      every: { description: "1 = every day, 3 = every third day", default: "1" }
       max: { description: "0 = all; a small number for a trial", default: "0" }
 permissions:
   contents: write
@@ -12,13 +13,14 @@ jobs:
   history:
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    env: { SERIES: "${{ inputs.series }}", MAX: "${{ inputs.max }}" }
+    env: { SERIES: "${{ inputs.series }}", MAX: "${{ inputs.max }}", EVERY: "${{ inputs.every }}" }
     steps:
       - uses: actions/checkout@v4
       - run: |
-          [[ "$SERIES" =~ ^KXMLB[A-Z0-9]+$ && "$MAX" =~ ^[0-9]+$ ]] || { echo "bad input"; exit 1; }
-          python3 mlb/kalshi_history.py --series "$SERIES" --max "$MAX" --out "$RUNNER_TEMP/$SERIES.csv"; wc -l "$RUNNER_TEMP/$SERIES.csv"
-      - run: |
+          [[ "$SERIES" =~ ^KXMLB[A-Z0-9:./,KXMLB]+$ && "$MAX" =~ ^[0-9]+$ && "$EVERY" =~ ^[0-9]+$ ]] || { echo "bad input"; exit 1; }
+          cp mlb/kalshi_history.py "$RUNNER_TEMP/k.py"
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch -q origin mlb-data; then git checkout -q -B mlb-data FETCH_HEAD; else git checkout -q --orphan mlb-data && git rm -rfq .; fi
-          cp "$RUNNER_TEMP/$SERIES.csv" . && git add "$SERIES.csv" && (git diff --cached --quiet || git commit -qm "MLB price history: $SERIES") && git push -q origin mlb-data
+          for x in ${SERIES//,/ }; do s="${x%%:*}"; l="${x#*:}"; [ "$l" = "$x" ] && l=""
+            python3 "$RUNNER_TEMP/k.py" --series "$s" --lines "$l" --every "$EVERY" --max "$MAX" --out "$RUNNER_TEMP/$s.csv"; wc -l "$RUNNER_TEMP/$s.csv"
+            cp "$RUNNER_TEMP/$s.csv" . && git add "$s.csv" && (git diff --cached --quiet || git commit -qm "MLB price history: $s") && git push -q origin mlb-data; done

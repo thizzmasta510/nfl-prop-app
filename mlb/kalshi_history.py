@@ -39,7 +39,7 @@ def _prices(m):
         c = [x for x in cs if x["end_period_ts"] <= t - back]; out += [val(c[-1], "yes_bid"), val(c[-1], "yes_ask")] if c else [None, None]
     return [s.isoformat()] + out
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--series", required=True); ap.add_argument("--out", required=True); ap.add_argument("--max", type=int, default=0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--series", required=True); ap.add_argument("--out", required=True); ap.add_argument("--max", type=int, default=0); ap.add_argument("--lines", default=""); ap.add_argument("--every", type=int, default=1); a = ap.parse_args()
     M = {}
     for path, h, q in (("/historical/markets", True, {}), ("/markets", False, {"status": "settled"})):
         cur, n = "", 0
@@ -49,7 +49,9 @@ if __name__ == "__main__":
             cur = j.get("cursor") or ""
             if not cur or (a.max and n >= a.max): break
         print(path, n, flush=True)
-    L = [m for m in M.values() if m.get("result") in ("yes", "no") and m.get("floor_strike") is not None]; L = L[:a.max] if a.max else L
+    L = [m for m in M.values() if m.get("result") in ("yes", "no") and m.get("floor_strike") is not None]; keep = {float(x) for x in a.lines.split("/") if x}
+    L = [m for m in L if (not keep or float(m["floor_strike"]) in keep) and (a.every == 1 or (start(m["event_ticker"]) and start(m["event_ticker"]).toordinal() % a.every == 0))]
+    L = L[:a.max] if a.max else L
     print("settled markets", len(L), flush=True); miss = fail = 0
     with open(a.out, "w", newline="") as f, cf.ThreadPoolExecutor(10) as ex:
         w = csv.writer(f); w.writerow("ticker,player,line,result,volume,start,bid0,ask0,bid1,ask1,bid3,ask3".split(","))
