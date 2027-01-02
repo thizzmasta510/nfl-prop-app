@@ -18,6 +18,7 @@ for r in P.itertuples():
     if len(i)>1:C['doubleheader, skipped']+=1;continue
     i=i[0];n=int(r.line+.5);y=int(r.result=='yes')
     if (te.K[i]>=n)!=bool(y):C['result disagrees, skipped']+=1;continue
+    if n<2:C['1+ line, not modelled']+=1;continue
     b,a=r.bid1,r.ask1
     if not(b>0 and a<1 and 0<a-b<=.1001) or n>12:C['no usable price']+=1;continue
     m=(a+b)/2
